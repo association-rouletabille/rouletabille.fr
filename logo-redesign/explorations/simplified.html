@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Logo explorations: the simplified logo</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Anton&family=League+Gothic&family=Antonio:wght@700&family=Sofia+Sans+Extra+Condensed:wght@900&family=Saira+Extra+Condensed:wght@900&family=Big+Shoulders+Display:wght@900&family=Barlow+Condensed:wght@800;900&family=Oswald:wght@700&family=Archivo:wdth,wght@62..125,900&family=Six+Caps&family=Alumni+Sans:wght@900&display=block"
+    />
+    <link rel="stylesheet" href="shared/style.css" />
+  </head>
+  <body>
+    <h1>The simplified logo</h1>
+    <p class="intro">
+      The simplified logo used with whichever path wins (A or B): RTB and the
+      unicycle, for the 40 px header, avatars and small sizes. Each card shows
+      one logo. Vote in the chat (for example <code>M03 +2: comment</code>);
+      rules in <a href="README.md">README.md</a>, history in
+      <a href="../LEDGER.md">LEDGER.md</a>.
+    </p>
+    <section id="summary" class="summary"></section>
+    <nav id="toolbar" class="toolbar"></nav>
+    <main id="options"></main>
+    <script src="shared/assets.js"></script>
+    <script src="shared/lib.js"></script>
+    <script src="votes.js"></script>
+    <script src="simplified.js"></script>
+    <script>
+      document.fonts.ready.then(() => RTB.render('M'));
+    </script>
+  </body>
+</html>
