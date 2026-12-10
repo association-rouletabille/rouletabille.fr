@@ -3,7 +3,9 @@ import globals from 'globals';
 import eslintPluginPrettierRecommended from 'eslint-plugin-prettier/recommended';
 
 export default [
-  { ignores: ['dist/'] },
+  {
+    ignores: ['dist/', 'logo-redesign/**'],
+  },
   eslint.configs.recommended,
   {
     languageOptions: {

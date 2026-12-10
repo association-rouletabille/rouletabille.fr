@@ -1,0 +1,336 @@
+# Design ledger
+
+A running log of the logo exploration: what was tried and why, what
+worked, what didn't, and where to go next. Newest entries at the bottom of
+each section. Votes themselves are in
+[`explorations/votes.md`](explorations/votes.md); rules in
+[`explorations/README.md`](explorations/README.md).
+
+## Separate threads
+
+Work items that run alongside the option rounds.
+
+### T1. Skyline redesign
+
+- **Status**: done for now (2026-12-10): the isolated skyline is in
+  [`skyline.svg`](skyline.svg) as two paths, "left" (building, Sacré-Cœur,
+  Eiffel Tower) and "right" (Arc de Triomphe, Louvre pyramid). It is a
+  fixed asset from round 2 on.
+- **Why**: the current skyline needs work (see `PLAN.md`, issues: noisy,
+  landmarks hard to recognise, filler blocks). Many options in both paths
+  use a skyline, so it deserves its own exploration, independent of any
+  single logo.
+- **Scope**:
+  - Each landmark drawn as a bold, recognisable silhouette that holds at
+    72 / 40 px: Eiffel Tower, Sacré-Cœur, Arc de Triomphe, Louvre pyramid;
+    candidates to add: Notre-Dame, Haussmann buildings, Montmartre, the
+    Seine, the Pont Neuf, the Panthéon, the Centre Pompidou, the
+    Grand Palais.
+  - Skyline compositions: which landmarks, order, spacing, relative
+    heights (true scale vs. stylised), with or without a ground line,
+    filled vs. outline vs. negative space, number of tones (a back row in
+    grey for depth).
+  - How many landmarks survive at each size (full logo, 72 px, 40 px).
+- **Output**: a skyline set (shared drawings in `explorations/shared/`)
+  that every option can reuse, and possibly its own exploration page with
+  its own votes (identifiers to decide, for example `S01`).
+- **Current state**: the first-round options use placeholder landmark
+  drawings from `shared/lib.js` (`eiffel`, `arcDeTriomphe`, `louvre`,
+  `sacreCoeur`, `notreDame`, `haussmann`). Judge options on their idea,
+  not on the landmark drawings: those will improve in this thread.
+- **2026-12-10**: the skyline is being isolated from the current logo by
+  hand (outside this ledger). Once delivered it becomes a **fixed asset**
+  (see "Fixed assets" below); redrawing it is out of scope for the option
+  rounds.
+
+### T2. Inspiration dataset
+
+- **Status**: first pass done (2026-12-10): 213 logos, 11 layout patterns
+  (P1–P11) written to SOURCES.md. More can be harvested from subcategories
+  (sports logos by country, logos by subject) if a pattern needs examples.
+- **Why**: options should build on proven logo patterns rather than on
+  invention from scratch.
+- **How**: SVG logos harvested from Wikimedia Commons (sports clubs,
+  football, basketball, rugby, athletics, text logos, simplified logos,
+  round logos, products, cultural institutions…), stored as thumbnails
+  with metadata in `logo-redesign/inspiration/` (**git-ignored, temporary**,
+  inspiration only), viewed as numbered contact sheets and classified by
+  layout pattern.
+- **Output**: a catalogue of layout patterns (how a symbol and a name are
+  combined), with example references, in [`SOURCES.md`](SOURCES.md). The
+  patterns become the layout templates of the next round.
+
+## Fixed assets (rule since 2026-12-10)
+
+The unicycle and the skyline are **fixed**: they may be **rotated** and
+**scaled proportionally**, nothing else (no redrawing, no stretching, no
+cropping, no restyling).
+
+- Unicycle: [`src/assets/unicycle.svg`](../src/assets/unicycle.svg).
+- Skyline: [`skyline.svg`](skyline.svg), halves "left" and "right". The
+  halves may be used alone, swapped, spaced apart or **joined**: their ground
+  lines can be bridged so they read as one line (for layouts where TA is not
+  in the gap).
+
+Both are copied, unchanged, into `explorations/shared/assets.js` by
+`explorations/shared/build-assets.mjs` (rerun it after changing either
+file). In the pages they are drawn with `D.uniF()` and `D.skyF()`. Two
+additions keep the logo opaque, without changing the drawings: a paper
+fill inside the wheel and under the skyline outline, and an optional paper
+outline around the unicycle where it overlaps something.
+
+Everything else is open: typefaces, weights, case, line breaks, shades,
+positions, orientation, scale ratios, frames. Graphic additions (frames,
+lines, effects, extra icons) are kept to a **bare minimum**.
+
+## Rounds
+
+### Round 1 (2026-12-10): broad exploration
+
+**Goal**: cover as much of the design space as possible, for both paths.
+Each option brings a distinct idea; no refinements yet. Volume over
+polish: the point is to find which directions deserve work.
+
+**Sources that shaped it** (details in [`SOURCES.md`](SOURCES.md)):
+
+- Responsive logo systems: full / primary / compact / icon levels; drop
+  elements as space shrinks; the compact mark must not rely on small
+  text.
+- Graphéine's Paris tourism logo: Paris built **into a letter** (the A as
+  the Eiffel Tower) instead of added as an icon.
+- City of Paris logo: a **single stroke**.
+- Paris Region: the tower **in negative space**.
+- Gestalt closure: two arcs of text can read as a full circle (path A
+  "text is the ring").
+- Sports club guidance: a sport element identifiable by strangers, a local
+  landmark, the name readable, merchandise-friendly.
+- Pack Hacker: same frame and same signature detail in both versions.
+
+**Shared building blocks**: unicycle (`uni`), landmarks, text on arcs
+(`ringText`), marble, wave, all in `explorations/shared/lib.js`. Fonts from
+Google Fonts, used as live text (not outlined) for quick comparison.
+
+**What was tried** (full descriptions on the cards):
+
+Path A, 24 options, the stamp kept and fixed along different axes:
+
+- _Baseline_: A01 clean refresh.
+- _The outline_: A02 text is the ring (no circle; idea from the plan), A08
+  scalloped seal, A14 ring as the périphérique, A20 running track, A21
+  spoked rim, A23 tyre tread.
+- _The unicycle's place_: A03 separate hero riding on TA (idea from the plan),
+  A04 the ring is the wheel, A09 full-circle text with a hero unicycle,
+  A15 the Eiffel Tower is the unicycle.
+- _Contrast and tones_: A05 solid reversed seal, A06 black band with white
+  letters, A11 skyline cut out of a bar, A12 tone hierarchy, A17 riso
+  misprint.
+- _Paris treatment_: A10 sunset horizon, A16 A of TA as the Eiffel Tower,
+  A22 giant skyline with a condensed name.
+- _Name treatment_: A18 RTB at the centre.
+- _Energy_: A07 postmark with waves (landscape), A19 sport bar, A24
+  stamp in motion.
+- _Pun_: A13 the wheel is a marble.
+
+Path B, 32 options, each a different concept:
+
+- _Pack Hacker model_: B01 skyline frame.
+- _Concept 5 of the plan_: B02 (unicycle left, grey TA) and B03 (unicycle right).
+- _Letters as symbols_: B04 O is the wheel, B08 B rolls, B10 Eiffel A,
+  B12 marble o + Eiffel i, B18 O and I together.
+- _Paris objects instead of landmarks_: B05 street plaque, B06 metro
+  line, B15 metro ticket, B19 bridge over the Seine, B22 road sign, B23
+  Haussmann façade, B26 arrondissement spiral.
+- _Graphic structures_: B09 negative block, B13 four-tile grid, B20
+  monospace grid (matches the site), B21 wheel in a square, B30 club
+  crest.
+- _Styles_: B07 single line, B11 tyre track, B14 varsity, B16 sticker,
+  B17 vertical poster, B24 3D letters, B25 speed, B27 pixel, B28 stencil,
+  B29 neon, B31 luxury serif, B32 hand-drawn.
+
+**Fixes made while building** (for the record): colours did not reach
+shapes drawn through SVG `<use>` (Chrome resolves the CSS variables where
+the shape is defined), so each logo is inlined in every instance. Monoton
+(neon) turned out to be a multicoloured font, which breaks the one-ink
+rule: replaced by outlined Righteous.
+
+**Known limits of this round**:
+
+- Landmark drawings are placeholders (see T1).
+- Protected variants use an SVG filter (a dilated silhouette in the paper
+  colour). Counters wider than the halo (inside an O, a wheel) are not
+  filled by it; the real files will need a drawn outline shape.
+- Text is live and fitted with `textLength`, so letter spacing is
+  approximate; some fonts get stretched or squeezed.
+- The "photo" background is a busy gradient standing in for a photo.
+
+**Results** (2026-12-10, overall verdict before any vote): the drawing
+quality is too poor. Inventing a new unicycle and new landmarks for every
+option does not help; neither do the many graphic additions.
+
+**Next directions**: keep the unicycle and the skyline fixed (see "Fixed
+assets"), vary only typography, tones, placement, orientation and scale,
+and base layouts on patterns found in real logos (T2).
+
+### Round 2 (2026-12-10): fixed assets in proven layouts
+
+- **Goal**: stop judging drawings. The unicycle and skyline are fixed
+  (rotate and scale only); options differ by layout, type, tones and
+  placement, and each layout comes from a pattern of SOURCES.md (P1-P11).
+- **Path A (A25-A32)**, the stamp:
+  - A25 is the current layout rebuilt with the fixes only.
+  - A26 drops the circle (the words make the ring).
+  - A27 swaps TA and the unicycle.
+  - A28 is the solid reversed disc.
+  - A29 puts the unicycle on top of a thick text band.
+  - A30 has the name on one arc, the skyline as horizon and the unicycle below.
+  - A31 is the half stamp sitting on the skyline.
+  - A32 is A25 with the middle band tilted.
+- **Path B (B33-B46)**, one per pattern:
+  - P2: B33 (Concept 5 of the plan), B42 (landmarks between the words) and B45 (grey skyline, black unicycle).
+  - P4: B34, where the wheel is the O of ROULE.
+  - P5: B35, where the unicycle rides on BILLE, and B43, where the unicycle fills the gap after BILLE.
+  - P6: B36, skyline on a black block.
+  - P7: B37, roundel.
+  - P8: B38, RTB with the unicycle overlapping the B.
+  - P9: B39, script on a skyline underline.
+  - P10: B40, tilted.
+  - P11: B41, 2×2 grid.
+  - P3: B44, centred crown.
+  - B46: P2 with rounded type.
+- **Type**: bolder faces, one per option, to tell type voices apart
+  (Archivo Black, Anton, Russo One, League Spartan, Unbounded, Fredoka,
+  Archivo wide, Bebas Neue, Barlow Condensed, Alfa Slab One, Pacifico).
+- **Pages**: the latest round is open and older rounds are folded; the header
+  mock now keeps the logo's proportions at 72 / 40 px height.
+- **Results**: (to fill in from the votes)
+
+### Round 3 (2026-12-10): Path A, no circle, wide type
+
+- **Request**: drop the circle and let wide fonts recreate it: ROULE over a
+  large angle of the top half, TA BILLE over the bottom half.
+- **Layout (A33-A40, one typeface each)**:
+  - ROULE spans 150° at the top and TA BILLE 128° at the bottom.
+  - The type is scaled to fill each angle, so the two words may differ in size.
+  - The gaps left at 3 and 9 o'clock let the skyline run through, as in the original stamp.
+  - With TA gone from the middle, the two halves are joined and the unicycle stands in the gap.
+  - The simplified version is RTB on the top arc over the unicycle.
+- **Typefaces**: Archivo expanded, Krona One, Unbounded, Rubik Mono One,
+  Lexend Zetta, Syncopate, Dela Gothic One, Michroma.
+- **Refinements of A33**: A41 has TA in grey; A42 has a bigger unicycle in front of a grey skyline.
+- **Fix made while building**: Chrome ignores `textLength` on a text path,
+  so arched text did not fill its angle and centred wrongly. Arched text is
+  now measured after the fonts load and fitted by letter spacing (or by
+  font size, `fit: 'size'`). This also changes the arched text of rounds 1
+  and 2 slightly: their angles are now applied as written.
+- **Results**: (to fill in from the votes)
+
+### Round 4 (2026-12-10): Path A, unicycle in the centre, skyline split
+
+- **Request**: the unicycle in the centre with the skyline broken down on its
+  left and right; and keep the unicycle's own lean (it had been rotated
+  upright in Path A).
+- **Lean**: every Path A option of rounds 2 to 4 now draws the unicycle at
+  its own angle (rotation 0). A29 and A32 were changed too: in A32 the lean is
+  kept relative to the page, inside the tilted band.
+- **Options**: A43 to A48 share A33's wide ring (Archivo expanded) and change one
+  thing each.
+  - A43 has the halves pulled apart around the unicycle, with no ground line under it.
+  - A44 swaps the halves.
+  - A45 has a bigger unicycle and a smaller skyline.
+  - A46 tilts the halves down by 12°, like a hill.
+  - A47 drops the halves below the unicycle.
+  - A48 has the skyline in grey.
+- **Results**: (to fill in from the votes)
+
+### Round 5 (2026-12-10): Path A, centred unicycle, skyline to the edge
+
+- **Feedback on round 4**:
+  - The unicycle sat too high.
+  - The split skyline works better with the Eiffel Tower on the right (as in A44).
+  - Each half should be centred vertically in the gap between the words on its side (R / T on the left).
+  - Each half should touch the circle around the logo.
+  - The simplified version did not work.
+- **Main logo (A49-A52)**:
+  - The unicycle's box is centred on the circle.
+  - Each half is centred on its side gap: halfway between the end of ROULE (150° arc) and the start of TA BILLE (128° arc), on the middle of the text band.
+  - Each half's outer end touches a circle of radius 98.5.
+  - A49 keeps both halves at the same scale, so the gaps next to the unicycle differ.
+  - A50 scales the halves separately, so each one fills its side.
+  - A51 has a bigger unicycle.
+  - A52 has the skyline in grey.
+- **Simplified (A53-A57, same main as A49)**:
+  - R, T, B are stacked in Archivo expanded, with the unicycle beside them.
+  - The variants: unicycle on the right (A49) or left (A53), as tall as the stack, or 60% of it and centred (A54, A56) or standing on the baseline of the B (A55, A57).
+- **Simplified, rectangular (A58-A62, same main as A49)**:
+  - RTB is set on one line in a very heavy condensed face, letters taller than wide: Anton, Big Shoulders Display Black, Oswald Bold, Barlow Condensed ExtraBold, Archivo Black at 62.5% width.
+  - The unicycle is 1.12× the cap height and stands on the baseline at the left, covering the left 30% of the R with a paper outline.
+  - At 50% overlap the saddle hid the bowl of the R.
+- **Measured**: Archivo expanded 900 has a cap height of 0.69 em and letters about 0.86 em wide.
+- **Results**: (to fill in from the votes)
+
+### Simplified logo, round 1 (2026-12-10): its own page
+
+- **Decision**: the rectangular simplified version of path A (A58: RTB, the
+  unicycle on the left with its saddle in front of the R) works. It becomes
+  the simplified logo **whatever path is chosen**, explored on its own page,
+  `explorations/simplified.html`, identifiers `M01`...
+- **Options (M01-M16)**:
+  - M01 is A58.
+  - M02 puts the saddle above the R; the unicycle is 1.42× the cap height and the wheel only grazes the R.
+  - M03 sets R, T, B tight.
+  - M04 combines M02 and M03.
+  - M05-M11 are M04 in less round faces: League Gothic, Antonio, Sofia Sans Extra Condensed, Saira Extra Condensed, Big Shoulders Display, Barlow Condensed Black, Archivo Black at 62.5%.
+  - M12 and M13 add the skyline on top of RTB.
+  - M14 adds "Roule Ta Bille" below and M15 "ROULE TA BILLE" below.
+  - M16 adds both.
+- **First feedback**: Barlow Condensed Black (M10) is too heavy for the
+  density of the unicycle. Big Shoulders (M09) and Saira (M08) are
+  interesting: the R has a long, tall counter.
+- **Added (M17-M25)**:
+  - M17: ROULE TA BILLE from under the unicycle to the end of the B, the type scaled to fill the width. Spreading the letters instead left large gaps.
+  - M18: the name at its natural width, centred on unicycle + RTB.
+  - M19: the wheel overlaps the bottom of the R, by a third of its width.
+  - M20: the same with a bigger unicycle (1.65×).
+  - M21 and M22: M19 in Big Shoulders and in Saira.
+  - M23-M25: close to the hand-lettered "BAR" of the Joe Bar Team comic (tall, heavy, squared bowls, letters touching). M23 is Big Shoulders with the letters overlapping and cut apart by paper outlines, M24 is Alumni Sans Black, M25 is Anton overlapping. Six Caps was tried and dropped: far too light.
+- **Clarified**: "wheel in front of the bottom of the R" also means that the
+  unicycle does not share the letters' baseline: it stands slightly below.
+  M19 to M22 now drop it by 0.12× the letter height. M26 to M28 drop it by
+  0.3× (M26 from M19, M27 from M20, M28 in Big Shoulders).
+- **Dropped**: M26-M28 (wheel lower): the R can no longer be read. Lowering
+  the wheel also moves it further into the R. The identifiers are not
+  reused.
+- **Readable R (M29-M36)**: the wheel only nibbles the bottom left of the
+  R and the saddle stays above it.
+  - M29: 15% overlap, 0.06× drop, unicycle 1.5× the letter height.
+  - M30: a thinner outline.
+  - M31 and M32: the wheel left open, so the R shows inside it (an exception to the opaque rule). M32 also has 25% overlap.
+  - M33 and M34: Big Shoulders and Saira.
+  - M35: Big Shoulders with the open wheel.
+  - M36: the unicycle at 1.7× with 12% overlap.
+  - What hides the R: the amount of overlap, the outline width and the paper fill inside the wheel.
+- **Feedback**: all of M29-M36 are better. The thinner cut (M30) is liked.
+  The see-through wheel (M31, M32, M35) brings nothing: **the wheel stays
+  opaque**.
+- **Lower unicycle, saddle above (M37-M43, from M30)**:
+  - The bottom of the saddle sits at 0.77 of the unicycle's height, so a drop d needs a unicycle (1 + d + 0.05) / 0.77 times the letter height.
+  - M37-M40: drops of 15%, 25%, 35% and 45%.
+  - M41: M38 with 10% overlap. The bigger wheel eats more of the R as it goes down, so the overlap has to shrink.
+  - M42 and M43: M38 in Big Shoulders and in Saira.
+- **Tooling**: `RTB.measure()` / `D.measure()` read font metrics from a
+  canvas (fonts are loaded before drawing), so layouts are computed from
+  the real cap heights and letter widths instead of guesses. A logo's
+  viewBox can be computed in its `draw`.
+- **Results**: (to fill in from the votes)
+
+## What works / what doesn't
+
+Cumulative lessons, updated after each round.
+
+- **Works**: (none yet)
+- **Doesn't work**:
+  - Hand-drawing the symbols option by option (round 1): unconvincing
+    unicycles and landmarks, inconsistent from one option to the next.
+  - Piling graphic additions (frames, waves, tracks, effects) on top of
+    the name and symbols.
+- **Open questions**: (none yet)
