@@ -394,6 +394,8 @@ and base layouts on patterns found in real logos (T2).
 - **Results**: B70-B73 +2 (heavy square line 2, a quarter or a third of the
   height, starting just right of the wheel). B74-B77 -1: the T aligned with
   the R is visually less interesting than the T tucked against the wheel.
+  B71 and B73 raised to +5 (line 2 at a third of the height, in Exo 2 Black
+  and Russo One): a third works better than a quarter.
   B51 +1: the one-word line is a bit wide for a logo, and the grey TA
   isn't really working.
   B54 +1: also a bit wide; the inner border on TA isn't really working
