@@ -81,6 +81,8 @@
     sora: "'Sora', sans-serif",
     bricolage: "'Bricolage Grotesque', sans-serif",
     pacifico: "'Pacifico', cursive",
+    kaushan: "'Kaushan Script', cursive",
+    caveatbrush: "'Caveat Brush', cursive",
     zetta: "'Lexend Zetta', sans-serif",
     syncopate: "'Syncopate', sans-serif",
     dela: "'Dela Gothic One', sans-serif",
@@ -834,46 +836,18 @@
 
     renderSummary(opts, byOpt);
 
-    // Tag filter toolbar.
-    const allTags = [...new Set(opts.flatMap(tagList))].sort();
-    const active = new Set();
+    // Toolbar: compact view and go to an option.
     const bar = document.getElementById('toolbar');
     const params = new URLSearchParams(location.search);
     if (params.has('compact')) document.body.classList.add('compact');
     bar.innerHTML =
       `<button data-compact="1">compact view</button>` +
-      `<label>Go to <input id="goto" size="7" placeholder="${letter}01" class="mono"></label>` +
-      `<span style="margin-left:.75rem">Filter by tag:</span>` +
-      allTags
-        .map((t) => `<button data-tag="${esc(t)}">${esc(t)}</button>`)
-        .join('') +
-      `<button data-clear="1">clear</button>`;
-    const apply = () => {
-      for (const b of bar.querySelectorAll('[data-tag]'))
-        b.classList.toggle('on', active.has(b.dataset.tag));
-      for (const card of document.querySelectorAll('.card')) {
-        const tags = card.dataset.tags.split(' ');
-        card.classList.toggle(
-          'hidden',
-          [...active].some((t) => !tags.includes(t)),
-        );
-      }
-    };
-    const toggle = (t) => {
-      active.has(t) ? active.delete(t) : active.add(t);
-      apply();
-    };
+      `<label>Go to <input id="goto" size="7" placeholder="${letter}01" class="mono"></label>`;
     bar.addEventListener('click', (e) => {
-      const b = e.target.closest('button');
+      const b = e.target.closest('button[data-compact]');
       if (!b) return;
-      if (b.dataset.compact) {
-        document.body.classList.toggle('compact');
-        b.classList.toggle('on', document.body.classList.contains('compact'));
-        return;
-      }
-      if (b.dataset.clear) active.clear();
-      else toggle(b.dataset.tag);
-      apply();
+      document.body.classList.toggle('compact');
+      b.classList.toggle('on', document.body.classList.contains('compact'));
     });
     bar.querySelector('#goto').addEventListener('change', (e) => {
       const el = document.getElementById(
@@ -908,10 +882,6 @@
       box.append(grid);
       main.append(box);
     }
-    main.addEventListener('click', (e) => {
-      const t = e.target.closest('.tag');
-      if (t) toggle(t.dataset.tag);
-    });
   }
 
   function card(o, votes) {
@@ -923,7 +893,11 @@
     const tags = tagList(o);
     const score = avg(votes.map((v) => v.score));
     const el = document.createElement('article');
-    el.className = 'card';
+    // Voted cards stand out, tinted by the sign of their average score.
+    el.className =
+      score === null
+        ? 'card'
+        : `card voted ${score > 0 ? 'voted-pos' : score < 0 ? 'voted-neg' : 'voted-zero'}`;
     el.id = `opt-${o.id.toUpperCase()}`;
     el.dataset.tags = tags.join(' ');
 
@@ -941,6 +915,7 @@
       </div>
       <div class="card-idea">${esc(o.idea)}</div>
       <div class="card-meta">Round ${o.round}${o.parent ? ` · refines <b class="mono">${esc(o.parent)}</b>` : ''}${o.change ? ` · change: ${esc(o.change)}` : ''}</div>
+      ${votesHtml(votes)}
       <div class="tags">${tags.map((t) => `<span class="tag" data-tag="${esc(t)}">${esc(t)}</span>`).join('')}</div>
       <div class="hero">
         <figure>${inst(M, mvb, 'v-dark', { box: [340, 250] })}<figcaption>main</figcaption></figure>
@@ -970,13 +945,30 @@
           ${inst(K, kvb, 'v-dark', { box: [16, 16] })}
         </div><figcaption>48 · 32 · 16 px</figcaption></figure>
       </div>
-      <div class="votes">${votes
-        .map(
-          (v) =>
-            `<div class="vote"><b class="${v.score > 0 ? 'pos' : 'neg'}">${v.score > 0 ? '+' : ''}${v.score}</b><span>${esc(v.voter)}${v.comment ? `: ${esc(v.comment)}` : ''}</span></div>`,
-        )
-        .join('')}</div>`;
+`;
     return el;
+  }
+
+  /* Each voter's latest vote, its comment split into one item per remark
+   * (remarks are separated by "; " or ". "). */
+  function votesHtml(votes) {
+    if (!votes.length) return '';
+    const items = votes.map((v) => {
+      const remarks = (v.comment || '')
+        .split(/;\s+|\.\s+/)
+        .map((r) => r.trim().replace(/\.$/, ''))
+        .map((r) => r.charAt(0).toUpperCase() + r.slice(1))
+        .filter(Boolean);
+      return (
+        `<div class="vote"><b class="${v.score > 0 ? 'pos' : v.score < 0 ? 'neg' : ''}">${v.score > 0 ? '+' : ''}${v.score}</b>` +
+        `<div><span class="voter">${esc(v.voter)}</span>` +
+        (remarks.length
+          ? `<ul>${remarks.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>`
+          : '') +
+        `</div></div>`
+      );
+    });
+    return `<div class="votes">${items.join('')}</div>`;
   }
 
   function renderSummary(opts, byOpt) {

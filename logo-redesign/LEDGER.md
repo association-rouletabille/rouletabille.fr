@@ -317,11 +317,96 @@ and base layouts on patterns found in real logos (T2).
   - M37-M40: drops of 15%, 25%, 35% and 45%.
   - M41: M38 with 10% overlap. The bigger wheel eats more of the R as it goes down, so the overlap has to shrink.
   - M42 and M43: M38 in Big Shoulders and in Saira.
+  - M44 and M45: M37 in Big Shoulders and in Saira.
 - **Tooling**: `RTB.measure()` / `D.measure()` read font metrics from a
   canvas (fonts are loaded before drawing), so layouts are computed from
   the real cap heights and letter widths instead of guesses. A logo's
   viewBox can be computed in its `draw`.
-- **Results**: (to fill in from the votes)
+- **Results**: M44 +2 (Big Shoulders Display Black, the unicycle 15% below
+  the baseline, thin paper cut). It is the base of Path B round 3.
+  Comment: on protected variants the mask should be blockier (no holes
+  between R, T and B, no cutout on the right of the B: a straight line
+  from its top curve to its bottom curve) and thinner around the unicycle.
+  M45 +1: same mask comments, and a less heavy typeface. On both M44 and
+  M45, the bowl of the R taller than half the letter height is liked.
+
+### Path B, round 3 (2026-12-11): grown from the simplified logo
+
+- **Idea**: start from M44 (simplified page). Keep its unicycle and R, add
+  OULE to spell ROULE, and put TA BILLE on a second line. The simplified
+  version is M44 itself, so main logo and simplified share the same drawing.
+- **Options (B47-B50)**, by where TA BILLE starts:
+  - B47: under the left edge of the unicycle.
+  - B48: from the middle of the unicycle.
+  - B49: under the R.
+  - B50: centred under ROULE and the unicycle.
+  - B47 and B50 look alike: TA BILLE is about as wide as the unicycle and ROULE together.
+- **Feedback**: less space between the lines; the wheel may eat a bit of TA.
+  The gap between the lines is now 14% of the letter height, and the
+  unicycle's paper cut separates the wheel from TA where they meet.
+- **B51**: one line. M44's unicycle and R, then OULETABILLE with no spaces,
+  so the name reads as one word, ROULETABILLE, with TA in grey to split it
+  back. Built for a wide header; it fits on one line at 72 px.
+- **B52**: B51 with TA in black, one solid word.
+- **B53, dropped**: TA as a black outline filled with paper, but the stroke was
+  centred on the letter edge, so TA grew. Replaced by **B54**: an inner
+  border (a stroke twice as wide, clipped to the letter). TA keeps the exact
+  size and shape of the other letters, only hollowed.
+- **B55-B58, dropped**: B47 with ROULE unchanged and TA BILLE smaller (half
+  and a third of the height, Black and Bold) in Big Shoulders. Feedback: use
+  another typeface, squarer than rectangular, at half the height, and end
+  BILLE's final E under ROULE's final E.
+- **B59-B62**: replacements. TA BILLE at half the height in a squarer face,
+  set close under ROULE (cap top 8% of the letter height below its
+  baseline). TA starts where the wheel's outer edge crosses the top of the
+  line, pulled left by a quarter of its letter height, so the wheel nibbles
+  the top left of the T; the letter spacing is computed so the final Es line
+  up. B59: Oxanium ExtraBold. B60: Chakra Petch Bold. B61: Russo One.
+  B62: Exo 2 Black. All four fit with close to natural spacing.
+- **B63-B65**: B47 with ROULE unchanged and "ta bille" handwritten in
+  lower case, rising 8° to the top right from under the R and overlapping
+  the bottom of ROULE. A paper halo (5% of the letter height) around the
+  script keeps it from reading as a block on black. B63: Kaushan Script.
+  B64: Pacifico. B65: Caveat Brush. A first try, bigger and higher, hid too
+  much of U and L; the script is now 85% of ROULE's width, its baseline
+  starting 72% of the letter height below ROULE's.
+- **B66-B67**: M44 with ROULE squished vertically, its top kept in place,
+  and TA BILLE in the freed space below, in the same squished Big Shoulders
+  Display Black (two equal lines, gap 8% of the letter height). T lines up
+  with R and the final Es line up; TA BILLE, longer, is also narrowed
+  (horizontal scale) to fit. The unicycle is unchanged, so the wheel now
+  eats the T rather than the R. B66: the block ends on the baseline, as in
+  M44. B67: the block runs down to the unicycle's floor, so both lines are a
+  little taller.
+- **B68-B69**: B60 (Chakra Petch Bold) with TA BILLE smaller, the ends
+  still aligned so the letters spread out. B68: a quarter of the height.
+  B69: a third. With B60's bite, the wheel's rim hid the left half of the
+  small T's bar (it read "I A"), so here TA starts right at the wheel's edge
+  and only the paper cut nicks the T.
+- **B70-B73**: B68 and B69 in a heavier face (Chakra Petch stops at Bold),
+  with TA starting a fifth of its letter height right of the wheel's edge so
+  the T stays whole. B70: Exo 2 Black, a quarter. B71: Exo 2 Black, a third.
+  B72: Russo One, a quarter. B73: Russo One, a third.
+- **B74-B77**: B70-B73 with TA BILLE starting on the R's left edge: both
+  lines justified, T under R and E under E. B74: Exo 2 Black, a quarter.
+  B75: Exo 2 Black, a third. B76: Russo One, a quarter. B77: Russo One, a
+  third.
+- **Results**: B70-B73 +2 (heavy square line 2, a quarter or a third of the
+  height, starting just right of the wheel). B74-B77 -1: the T aligned with
+  the R is visually less interesting than the T tucked against the wheel.
+  B51 +1: the one-word line is a bit wide for a logo, and the grey TA
+  isn't really working.
+  B54 +1: also a bit wide; the inner border on TA isn't really working
+  (maybe too thick) and doesn't render well at small sizes.
+  B63-B65 +1: the handwriting brings something, but an arc may render
+  better than a straight rising line, these script faces don't work well,
+  and the paper mask around line 2 is too large on the protected variants.
+  B70-B73 comment: try other typefaces for line 2; on protected variants
+  the mask should be squarer and blocky, with no holes between T and A, nor
+  between B, I, L, L and E.
+  Comment on all voted B options: on protected variants the mask should be
+  squarer and blocky on line 1 too (no hole between L and E, none inside
+  the final E), and thinner around the unicycle.
 
 ## What works / what doesn't
 

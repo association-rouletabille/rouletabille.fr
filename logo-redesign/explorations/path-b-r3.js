@@ -1,0 +1,554 @@
+/* Path B, round 3: grown from the simplified logo M44 (simplified.html).
+ * The unicycle and the R of M44 are kept as they are; OULE follows the R to
+ * spell ROULE, and TA BILLE goes on a second line. The simplified version
+ * is M44 itself. Geometry is computed at draw time from measured metrics. */
+(function () {
+  const def = (o) => RTB.define({ round: 3, ...o });
+
+  // M44: Big Shoulders Display Black, tight letters, the wheel nibbling the
+  // bottom left of the first letter, the unicycle 15% below the baseline and
+  // just tall enough for the saddle to clear the letter, thin paper cut.
+  const M44 = {
+    font: 'bigshoulders',
+    weight: 900,
+    Hc: 60,
+    ls: -0.02,
+    wheelOverlap: 0.15,
+    drop: 0.15,
+    outline: 0.03,
+  };
+
+  /* Lays out `word` on the baseline y = 0 with the unicycle over its first
+   * letter. Returns the svg (letters, then the unicycle) and the geometry. */
+  function uniWord(D, word, o) {
+    const { font, weight, Hc } = o;
+    const size = Hc / D.measure('R', font, weight).asc;
+    const ls = o.ls * Hc;
+    let x = 0;
+    let s = '';
+    let first = null;
+    let inkR = 0;
+    // o.shade: { index: class } for letters in another shade.
+    [...word].forEach((ch, i) => {
+      const m = D.measure(ch, font, weight);
+      const l = { inkL: x + m.left * size, inkR: x + (m.left + m.ink) * size };
+      if (!first) first = l;
+      inkR = l.inkR;
+      const shade = (o.shade && o.shade[i]) || 'i';
+      const t = { size, font, weight, anchor: 'start' };
+      if (shade === 'inner') {
+        // Inner border: paper fill, ink stroke twice the border width,
+        // clipped to the letter so only the inside half of the stroke shows.
+        const id = D.uid('in');
+        const bw = (o.stroke ?? 0.05) * Hc;
+        s += `<clipPath id="${id}">${D.text(x, 0, ch, t)}</clipPath>`;
+        s += D.text(x, 0, ch, {
+          ...t,
+          cls: 'ip',
+          extra: `stroke-width="${2 * bw}" stroke-linejoin="round" clip-path="url(#${id})"`,
+        });
+      } else s += D.text(x, 0, ch, { ...t, cls: shade });
+      x += m.adv * size + ls;
+    });
+    const U = window.RTB_ASSETS.uni.box;
+    const uh = ((1 + o.drop + 0.05) / 0.77) * Hc; // saddle bottom at 0.77 of the height
+    const uw = ((U[2] - U[0]) * uh) / (U[3] - U[1]);
+    const wheelR = (749.6 - U[0]) / (U[2] - U[0]);
+    const uLeft =
+      first.inkL + o.wheelOverlap * (first.inkR - first.inkL) - wheelR * uw;
+    const uBase = o.drop * Hc;
+    const uni = D.uniF({
+      x: uLeft,
+      y: uBase,
+      h: uh,
+      anchor: 'bl',
+      outline: o.outline * Hc,
+    });
+    return {
+      s: s + uni,
+      letters: s,
+      uni,
+      size,
+      inkL: first.inkL,
+      inkR,
+      uLeft,
+      uw,
+      uBase,
+      uTop: uBase - uh,
+    };
+  }
+
+  /* Wraps svg drawn in [xmin, xmax] × [ymin, ymax] into a logo centred on 0. */
+  function frame(logo, s, xmin, xmax, ymin, ymax, pad) {
+    logo.vb = [xmax - xmin + 2 * pad, ymax - ymin + 2 * pad];
+    return `<g transform="translate(${-(xmin + xmax) / 2} ${-(ymin + ymax) / 2})">${s}</g>`;
+  }
+
+  /* Main logo. start: where TA BILLE starts, 'uni-left' (under the left of
+   * the unicycle), 'uni-centre' (under the middle of the unicycle), 'r'
+   * (under the R), 'centred' (the line centred under ROULE and the unicycle). */
+  function main(start) {
+    const logo = { vb: [200, 100] };
+    logo.draw = (D) => {
+      const o = M44;
+      const w = uniWord(D, 'ROULE', o);
+      const m = D.measure('TA BILLE', o.font, o.weight);
+      // Lines set close (a gap of 14% of the letter height); the wheel may
+      // eat into the top of TA, its paper cut keeps them apart.
+      const y2 = o.Hc * 1.14;
+      const inkW = m.ink * w.size;
+      const a =
+        start === 'uni-left'
+          ? w.uLeft
+          : start === 'uni-centre'
+            ? w.uLeft + w.uw / 2
+            : start === 'r'
+              ? w.inkL
+              : (w.uLeft + w.inkR) / 2 - inkW / 2;
+      // Line 2 first, so the unicycle's paper cut stays on top of everything.
+      const line2 = D.text(a - m.left * w.size, y2, 'TA BILLE', {
+        size: w.size,
+        font: o.font,
+        weight: o.weight,
+        anchor: 'start',
+      });
+      const xmin = Math.min(w.uLeft, a);
+      const xmax = Math.max(w.inkR, a + inkW);
+      return frame(
+        logo,
+        line2 + w.s,
+        xmin,
+        xmax,
+        w.uTop,
+        Math.max(y2, w.uBase),
+        0.06 * o.Hc,
+      );
+    };
+    return logo;
+  }
+
+  function mark() {
+    const logo = { vb: [140, 100] };
+    logo.draw = (D) => {
+      const w = uniWord(D, 'RTB', M44);
+      return frame(logo, w.s, w.uLeft, w.inkR, w.uTop, w.uBase, 0.06 * M44.Hc);
+    };
+    return logo;
+  }
+
+  const OPTIONS = [
+    [
+      'B47',
+      'uni-left',
+      'under the unicycle, left-aligned',
+      'TA BILLE starts under the unicycle, aligned on its left edge: a flush-left block, the unicycle as a drop cap.',
+    ],
+    [
+      'B48',
+      'uni-centre',
+      'from the middle of the unicycle',
+      'TA BILLE starts under the middle of the unicycle: the second line steps in, half under the rider.',
+    ],
+    [
+      'B49',
+      'r',
+      'under the R',
+      'TA BILLE starts under the R: both lines align on their first letter, the unicycle stands out on the left.',
+    ],
+    [
+      'B50',
+      'centred',
+      'centred',
+      'TA BILLE centred under ROULE and the unicycle together.',
+    ],
+  ];
+  for (const [id, start, label, how] of OPTIONS) {
+    def({
+      id,
+      title: `ROULE / TA BILLE from M44, TA BILLE ${label}`,
+      idea: `Grown from the simplified logo M44: its unicycle and R are kept as they are, OULE follows to spell ROULE (Big Shoulders Display Black), and TA BILLE goes on a second line. ${how} Simplified: M44.`,
+      tags: {
+        pattern: ['P2', 'P8'],
+        shape: 'wide',
+        type: 'condensed',
+        text: 'stacked',
+        unicycle: ['left', 'overlaps-r'],
+        skyline: 'none',
+        'line-2': start,
+        tones: 1,
+      },
+      main: main(start),
+      mark: mark(),
+    });
+  }
+
+  /* B51-B53: one line, the name written as one word. */
+  const oneWord = (shade) => {
+    const logo = { vb: [200, 60] };
+    logo.draw = (D) => {
+      const w = uniWord(D, 'ROULETABILLE', { ...M44, shade });
+      return frame(logo, w.s, w.uLeft, w.inkR, w.uTop, w.uBase, 0.06 * M44.Hc);
+    };
+    return logo;
+  };
+  const ONE = {
+    pattern: ['P2', 'P8'],
+    shape: 'banner',
+    type: 'condensed',
+    unicycle: ['left', 'overlaps-r'],
+    skyline: 'none',
+  };
+  def({
+    id: 'B51',
+    title: 'ROULETABILLE in one word, TA in grey',
+    idea: 'Grown from the simplified logo M44: its unicycle and R are kept as they are, followed by OULETABILLE with no spaces, so the name reads as one word, ROULETABILLE; TA is in grey to split it back into ROULE · TA · BILLE. One line, built for a wide header. Simplified: M44.',
+    tags: { ...ONE, text: ['one-line', 'one-word', 'ta-grey'], tones: 2 },
+    main: oneWord({ 5: 'g1', 6: 'g1' }),
+    mark: mark(),
+  });
+  def({
+    id: 'B52',
+    parent: 'B51',
+    change: 'TA in black',
+    title: 'ROULETABILLE in one word, all black',
+    idea: 'B51 with TA in black like the rest: one solid word, ROULETABILLE, nothing splits it.',
+    tags: { ...ONE, text: ['one-line', 'one-word'], tones: 1 },
+    main: oneWord(null),
+    mark: mark(),
+  });
+  // B53 (outline centred on the letter edge, so TA grew) was dropped.
+  def({
+    id: 'B54',
+    parent: 'B51',
+    change: 'TA with an inner border',
+    title: 'ROULETABILLE in one word, TA with an inner border',
+    idea: 'B51 with TA drawn as a black border on the inside of the letters, filled with opaque white: TA keeps exactly the size and shape of the other letters, only hollowed. Set apart without a second shade.',
+    tags: {
+      ...ONE,
+      text: ['one-line', 'one-word', 'ta-inner-border'],
+      tones: 1,
+    },
+    main: oneWord({ 5: 'inner', 6: 'inner' }),
+    mark: mark(),
+  });
+
+  /* B55-B58 (TA BILLE in a smaller Big Shoulders) were replaced by B59-B62.
+   * B59-B62: B47 with TA BILLE at half the height in a squarer typeface, set
+   * close under ROULE. TA starts where the wheel's outer edge crosses the top
+   * of the second line, pulled left by a quarter of its letter height so the
+   * wheel nibbles the top left of the T; the letter spacing is then set so
+   * the final E of BILLE ends where the final E of ROULE ends. */
+  function squareLine(font, weight, ratio = 0.5, eat = 0.25) {
+    const logo = { vb: [200, 100] };
+    logo.draw = (D) => {
+      const o = M44;
+      const w = uniWord(D, 'ROULE', o);
+      const h2 = ratio * o.Hc;
+      const size2 = h2 / D.measure('T', font, weight).asc;
+      const yTop = 0.08 * o.Hc; // small gap under the ROULE baseline
+      const y2 = yTop + h2;
+      // Wheel circle, from the unicycle's svg geometry (box bottom left at
+      // uLeft, uBase; hub at 400.5, 717.4; outer radius 349.1).
+      const U = window.RTB_ASSETS.uni.box;
+      const k = w.uw / (U[2] - U[0]);
+      const hx = w.uLeft + (400.5 - U[0]) * k;
+      const hy = w.uBase - (U[3] - 717.4) * k;
+      const rw = 349.1 * k;
+      const dy = Math.min(rw, Math.abs(yTop - hy));
+      // eat 'r': TA starts on the R's left edge instead of at the wheel.
+      const a =
+        eat === 'r' ? w.inkL : hx + Math.sqrt(rw * rw - dy * dy) - eat * h2;
+      // Natural ink span, then the spacing that stretches it to ROULE's end.
+      const chars = [...'TA BILLE'];
+      const ms = chars.map((ch) => D.measure(ch, font, weight));
+      const advs = ms.slice(0, -1).reduce((t, m) => t + m.adv, 0);
+      const last = ms[ms.length - 1];
+      const span = (advs + last.left + last.ink - ms[0].left) * size2;
+      const ls = (w.inkR - a - span) / (chars.length - 1);
+      let x = a - ms[0].left * size2;
+      let line2 = '';
+      chars.forEach((ch, i) => {
+        line2 += D.text(x, y2, ch, {
+          size: size2,
+          font,
+          weight,
+          anchor: 'start',
+        });
+        x += ms[i].adv * size2 + ls;
+      });
+      return frame(
+        logo,
+        line2 + w.s,
+        Math.min(w.uLeft, a),
+        w.inkR,
+        w.uTop,
+        Math.max(y2, w.uBase),
+        0.06 * o.Hc,
+      );
+    };
+    return logo;
+  }
+  const SQUARE = [
+    ['B59', 'oxanium', 800, 'Oxanium ExtraBold'],
+    ['B60', 'chakra', 700, 'Chakra Petch Bold'],
+    ['B61', 'russo', 400, 'Russo One'],
+    ['B62', 'exo', 900, 'Exo 2 Black'],
+  ];
+  for (const [id, font, weight, name] of SQUARE) {
+    def({
+      id,
+      parent: 'B47',
+      change: `TA BILLE at half the height in ${name}, ends aligned`,
+      title: `ROULE / TA BILLE in ${name} at half the height, ends aligned`,
+      idea: `B47 with ROULE unchanged and TA BILLE at half the height in ${name}, a squarer face than the condensed Big Shoulders, set close underneath. TA starts left of the R, the wheel nibbling the top left of the T; the letter spacing stretches TA BILLE so its final E ends exactly under the final E of ROULE. Simplified: M44.`,
+      tags: {
+        pattern: ['P2', 'P8'],
+        shape: 'wide',
+        type: ['condensed', 'squarish'],
+        text: ['stacked', 'line-2-small', 'ends-aligned'],
+        unicycle: ['left', 'overlaps-r'],
+        skyline: 'none',
+        'line-2': '50%',
+        tones: 1,
+      },
+      main: squareLine(font, weight),
+      mark: mark(),
+    });
+  }
+
+  /* B63-B65: B47 with ROULE unchanged and "ta bille" handwritten, rising
+   * to the top right from under the R and overlapping the bottom of ROULE.
+   * A thin paper halo (a paper stroke drawn under the script) keeps the
+   * script readable where it crosses the black letters. */
+  function scriptLine(font, weight, o2 = {}) {
+    const logo = { vb: [200, 100] };
+    logo.draw = (D) => {
+      const o = M44;
+      const w = uniWord(D, 'ROULE', o);
+      const angle = o2.angle ?? 8; // degrees, rising to the right
+      const y0 = (o2.base ?? 0.72) * o.Hc; // baseline at the start
+      const halo = 0.05 * o.Hc;
+      const m = D.measure('ta bille', font, weight);
+      const W = (o2.width ?? 0.85) * (w.inkR - w.inkL); // ink width
+      const size = W / m.ink;
+      const a = w.inkL; // ink starts under the R
+      const t = { size, font, weight, anchor: 'start' };
+      const x = a - m.left * size;
+      const g =
+        D.text(x, y0, 'ta bille', {
+          ...t,
+          cls: 'ps',
+          extra: `stroke-width="${2 * halo}" stroke-linejoin="round"`,
+        }) + D.text(x, y0, 'ta bille', t);
+      const rad = (angle * Math.PI) / 180;
+      const script = `<g transform="rotate(${-angle} ${a} ${y0})">${g}</g>`;
+      return frame(
+        logo,
+        w.s + script,
+        Math.min(w.uLeft, a - halo),
+        Math.max(w.inkR, a + W * Math.cos(rad) + halo),
+        w.uTop,
+        Math.max(w.uBase, y0 + 0.25 * size + halo),
+        0.06 * o.Hc,
+      );
+    };
+    return logo;
+  }
+  const SCRIPT = [
+    ['B63', 'kaushan', 400, 'Kaushan Script'],
+    ['B64', 'pacifico', 400, 'Pacifico'],
+    ['B65', 'caveatbrush', 400, 'Caveat Brush'],
+  ];
+  for (const [id, font, weight, name] of SCRIPT) {
+    def({
+      id,
+      parent: 'B47',
+      change: `"ta bille" handwritten in ${name}, rising over ROULE`,
+      title: `ROULE with "ta bille" handwritten in ${name}`,
+      idea: `B47 with ROULE unchanged and "ta bille" handwritten in ${name}, rising slightly to the top right from under the R and overlapping the bottom of ROULE. A thin paper halo around the script keeps it readable over the black letters. Simplified: M44.`,
+      tags: {
+        pattern: ['P2', 'P8'],
+        shape: 'wide',
+        type: ['condensed', 'script'],
+        text: ['stacked', 'tilted', 'line-2-script'],
+        unicycle: ['left', 'overlaps-r'],
+        skyline: 'none',
+        tones: 1,
+      },
+      main: scriptLine(font, weight),
+      mark: mark(),
+    });
+  }
+
+  /* B66-B67: M44 with ROULE squished vertically, its top kept in place, and
+   * TA BILLE in the freed space below, in the same squished face. T lines up
+   * with R and the final Es line up: TA BILLE, longer, is also narrowed.
+   * floor: where the block ends, the letters' baseline ('base') or the floor
+   * of the unicycle ('uni', its drop below the baseline). */
+  function squished(floor) {
+    const logo = { vb: [200, 100] };
+    logo.draw = (D) => {
+      const o = M44;
+      const w = uniWord(D, 'ROULE', o); // unicycle and ROULE's ink extents
+      const gap = 0.08 * o.Hc;
+      const bottom = floor === 'uni' ? w.uBase : 0;
+      const h = (o.Hc + bottom - gap) / 2; // each line's letter height
+      const k = h / o.Hc; // vertical squish
+      const ls = o.ls * o.Hc;
+      // Lays out a word at baseline 0 and natural size; returns its ink span.
+      const row = (word) => {
+        let x = 0;
+        let s = '';
+        let inkL = null;
+        let inkR = 0;
+        for (const ch of word) {
+          const m = D.measure(ch, o.font, o.weight);
+          if (inkL === null) inkL = x + m.left * w.size;
+          inkR = x + (m.left + m.ink) * w.size;
+          s += D.text(x, 0, ch, {
+            size: w.size,
+            font: o.font,
+            weight: o.weight,
+            anchor: 'start',
+          });
+          x += m.adv * w.size + ls;
+        }
+        return { s, inkL, inkR };
+      };
+      const r1 = row('ROULE');
+      const r2 = row('TA BILLE');
+      const sx = (w.inkR - w.inkL) / (r2.inkR - r2.inkL);
+      // ROULE: same x as in M44, cap top kept at -Hc.
+      const y1 = -o.Hc + h;
+      const line1 = `<g transform="translate(${w.inkL - r1.inkL} ${y1}) scale(1 ${k})">${r1.s}</g>`;
+      const line2 = `<g transform="translate(${w.inkL} ${bottom}) scale(${sx} ${k}) translate(${-r2.inkL} 0)">${r2.s}</g>`;
+      return frame(
+        logo,
+        line1 + line2 + w.uni,
+        w.uLeft,
+        w.inkR,
+        w.uTop,
+        w.uBase,
+        0.06 * o.Hc,
+      );
+    };
+    return logo;
+  }
+  const SQUISH = [
+    [
+      'B66',
+      'base',
+      "the block ends on the letters' baseline, as in M44",
+      'baseline',
+    ],
+    [
+      'B67',
+      'uni',
+      'the block runs down to the floor of the unicycle, so both lines are a little taller',
+      'unicycle floor',
+    ],
+  ];
+  for (const [id, floor, how, label] of SQUISH) {
+    def({
+      id,
+      title: `ROULE / TA BILLE squished into M44's letter height, down to the ${label}`,
+      idea: `Grown from the simplified logo M44: ROULE is squished vertically, its top kept where it was, and TA BILLE fills the space freed below in the same squished Big Shoulders Display Black. T lines up with R and the final Es line up; TA BILLE, longer, is also narrowed to fit. Here ${how}. The unicycle is unchanged. Simplified: M44.`,
+      tags: {
+        pattern: ['P2', 'P8'],
+        shape: 'wide',
+        type: 'condensed',
+        text: ['stacked', 'squished', 'justified'],
+        unicycle: ['left', 'overlaps-r'],
+        skyline: 'none',
+        tones: 1,
+      },
+      main: squished(floor),
+      mark: mark(),
+    });
+  }
+
+  /* B68-B69: B60 with TA BILLE smaller; the ends stay aligned, so the
+   * letter spacing opens up. */
+  for (const [id, ratio, h] of [
+    ['B68', 1 / 4, 'a quarter'],
+    ['B69', 1 / 3, 'a third'],
+  ]) {
+    def({
+      id,
+      parent: 'B60',
+      change: `TA BILLE at ${h} of the height`,
+      title: `ROULE / TA BILLE in Chakra Petch Bold at ${h} of the height, ends aligned`,
+      idea: `B60 with TA BILLE at ${h} of ROULE's height instead of half. TA still starts left of the R with the wheel nibbling the T, and the final E still ends under the final E of ROULE, so the letters spread out. Simplified: M44.`,
+      tags: {
+        pattern: ['P2', 'P8'],
+        shape: 'wide',
+        type: ['condensed', 'squarish'],
+        text: ['stacked', 'line-2-small', 'ends-aligned'],
+        unicycle: ['left', 'overlaps-r'],
+        skyline: 'none',
+        'line-2': `${Math.round(ratio * 100)}%`,
+        tones: 1,
+      },
+      main: squareLine('chakra', 700, ratio, 0),
+      mark: mark(),
+    });
+  }
+
+  /* B70-B73: B68 and B69 in a heavier face, TA moved right of the wheel's
+   * edge (by a fifth of its letter height) so the T stays whole. */
+  for (const [id, parent, font, weight, name, ratio, h] of [
+    ['B70', 'B68', 'exo', 900, 'Exo 2 Black', 1 / 4, 'a quarter'],
+    ['B71', 'B69', 'exo', 900, 'Exo 2 Black', 1 / 3, 'a third'],
+    ['B72', 'B68', 'russo', 400, 'Russo One', 1 / 4, 'a quarter'],
+    ['B73', 'B69', 'russo', 400, 'Russo One', 1 / 3, 'a third'],
+  ]) {
+    def({
+      id,
+      parent,
+      change: `TA BILLE in ${name}, T clear of the wheel`,
+      title: `ROULE / TA BILLE in ${name} at ${h} of the height, ends aligned`,
+      idea: `${parent} with TA BILLE in the heavier ${name}, at ${h} of ROULE's height. TA starts just right of the wheel, so the T stays whole, and the final E ends under the final E of ROULE. Simplified: M44.`,
+      tags: {
+        pattern: ['P2', 'P8'],
+        shape: 'wide',
+        type: ['condensed', 'squarish'],
+        text: ['stacked', 'line-2-small', 'ends-aligned'],
+        unicycle: ['left', 'overlaps-r'],
+        skyline: 'none',
+        'line-2': `${Math.round(ratio * 100)}%`,
+        tones: 1,
+      },
+      main: squareLine(font, weight, ratio, -0.2),
+      mark: mark(),
+    });
+  }
+
+  /* B74-B77: B70-B73 with TA BILLE starting on the R's left edge, so both
+   * lines are justified on R/T and on the final Es. */
+  for (const [id, parent, font, weight, name, ratio, h] of [
+    ['B74', 'B70', 'exo', 900, 'Exo 2 Black', 1 / 4, 'a quarter'],
+    ['B75', 'B71', 'exo', 900, 'Exo 2 Black', 1 / 3, 'a third'],
+    ['B76', 'B72', 'russo', 400, 'Russo One', 1 / 4, 'a quarter'],
+    ['B77', 'B73', 'russo', 400, 'Russo One', 1 / 3, 'a third'],
+  ]) {
+    def({
+      id,
+      parent,
+      change: 'T aligned with the R',
+      title: `ROULE / TA BILLE in ${name} at ${h} of the height, T under R`,
+      idea: `${parent} with TA BILLE starting exactly under the left edge of the R: the two lines are justified, T under R and E under E. ${name} at ${h} of ROULE's height. Simplified: M44.`,
+      tags: {
+        pattern: ['P2', 'P8'],
+        shape: 'wide',
+        type: ['condensed', 'squarish'],
+        text: ['stacked', 'line-2-small', 'ends-aligned', 'justified'],
+        unicycle: ['left', 'overlaps-r'],
+        skyline: 'none',
+        'line-2': `${Math.round(ratio * 100)}%`,
+        tones: 1,
+      },
+      main: squareLine(font, weight, ratio, 'r'),
+      mark: mark(),
+    });
+  }
+})();

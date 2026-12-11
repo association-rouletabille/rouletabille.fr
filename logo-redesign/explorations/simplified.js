@@ -609,4 +609,22 @@
     'M38',
     'typeface Saira Extra Condensed',
   );
+  opt(
+    'M44',
+    'Lower: 15%, Big Shoulders',
+    'M37 in Big Shoulders Display Black.',
+    lower(0.15, { font: 'bigshoulders', weight: 900 }),
+    {},
+    'M37',
+    'typeface Big Shoulders Display',
+  );
+  opt(
+    'M45',
+    'Lower: 15%, Saira',
+    'M37 in Saira Extra Condensed Black.',
+    lower(0.15, { font: 'sairaxc', weight: 900 }),
+    {},
+    'M37',
+    'typeface Saira Extra Condensed',
+  );
 })();
