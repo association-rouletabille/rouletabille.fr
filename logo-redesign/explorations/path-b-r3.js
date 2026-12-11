@@ -551,4 +551,85 @@
       mark: mark(),
     });
   }
+
+  /* B78: B71 with both lines scaled down together (sizes and gap) so the
+   * block fits in the height the R had: ROULE's top stays at the top of the
+   * R, TA BILLE sits on M44's baseline. The unicycle keeps its size and
+   * place, and ROULE keeps its left edge. TA starts just right of the wheel
+   * at the height of the second line (the wheel's widest point over that
+   * band, plus a fifth of the letter height), and ends under ROULE's E. */
+  function scaledBlock(font, weight, ratio) {
+    const logo = { vb: [200, 100] };
+    logo.draw = (D) => {
+      const o = M44;
+      const w = uniWord(D, 'ROULE', o); // unicycle and the original R
+      const f = 1 / (1 + 0.08 + ratio); // block height back to Hc
+      const r = uniWord(D, 'ROULE', { ...o, Hc: f * o.Hc });
+      const dx = w.inkL - r.inkL; // keep ROULE's left edge
+      const y1 = -o.Hc + f * o.Hc; // ROULE's baseline
+      const h2 = ratio * f * o.Hc;
+      const yTop = 0; // TA BILLE's cap top
+      const size2 = h2 / D.measure('T', font, weight).asc;
+      const U = window.RTB_ASSETS.uni.box;
+      const k = w.uw / (U[2] - U[0]);
+      const hx = w.uLeft + (400.5 - U[0]) * k;
+      const hy = w.uBase - (U[3] - 717.4) * k;
+      const rw = 349.1 * k;
+      // Closest the band [y1 + gap, 0] comes to the hub, vertically.
+      const top = y1 + 0.08 * f * o.Hc;
+      const dy =
+        top <= hy && hy <= yTop
+          ? 0
+          : Math.min(Math.abs(top - hy), Math.abs(yTop - hy));
+      const a = hx + Math.sqrt(Math.max(0, rw * rw - dy * dy)) + 0.2 * h2;
+      const end = dx + r.inkR;
+      const chars = [...'TA BILLE'];
+      const ms = chars.map((ch) => D.measure(ch, font, weight));
+      const advs = ms.slice(0, -1).reduce((t, m) => t + m.adv, 0);
+      const last = ms[ms.length - 1];
+      const span = (advs + last.left + last.ink - ms[0].left) * size2;
+      const ls = (end - a - span) / (chars.length - 1);
+      let x = a - ms[0].left * size2;
+      let line2 = '';
+      chars.forEach((ch, i) => {
+        line2 += D.text(x, 0, ch, {
+          size: size2,
+          font,
+          weight,
+          anchor: 'start',
+        });
+        x += ms[i].adv * size2 + ls;
+      });
+      const line1 = `<g transform="translate(${dx} ${y1})">${r.letters}</g>`;
+      return frame(
+        logo,
+        line1 + line2 + w.uni,
+        w.uLeft,
+        end,
+        w.uTop,
+        w.uBase,
+        0.06 * o.Hc,
+      );
+    };
+    return logo;
+  }
+  def({
+    id: 'B78',
+    parent: 'B71',
+    change: 'both lines scaled down to fit the height of the R',
+    title: 'ROULE / TA BILLE in Exo 2 Black, both lines in the height of the R',
+    idea: "B71 with ROULE and TA BILLE scaled down together, in proportion, so the two lines fit in the height the R had in M44: ROULE's top stays at the top of the R and TA BILLE sits on the baseline. The unicycle keeps its size, so it now stands taller than the text. TA starts just right of the wheel and the final Es line up. Simplified: M44.",
+    tags: {
+      pattern: ['P2', 'P8'],
+      shape: 'wide',
+      type: ['condensed', 'squarish'],
+      text: ['stacked', 'line-2-small', 'ends-aligned', 'block-in-r-height'],
+      unicycle: ['left', 'overlaps-r'],
+      skyline: 'none',
+      'line-2': '33%',
+      tones: 1,
+    },
+    main: scaledBlock('exo', 900, 1 / 3),
+    mark: mark(),
+  });
 })();
