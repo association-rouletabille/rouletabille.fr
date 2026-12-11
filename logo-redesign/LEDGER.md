@@ -396,6 +396,12 @@ and base layouts on patterns found in real logos (T2).
   the R is visually less interesting than the T tucked against the wheel.
   B71 and B73 raised to +5 (line 2 at a third of the height, in Exo 2 Black
   and Russo One): a third works better than a quarter.
+- **B78**: B71 with both lines scaled down together (sizes and gap, by
+  1/1.41) so the block fits in the height the R had in M44: ROULE's top at
+  the top of the R, TA BILLE on the baseline. The unicycle keeps its size
+  and place and now stands taller than the text. The second line is now at
+  the wheel's widest point, so TA starts just right of the wheel (a fifth of
+  its letter height clear); the final Es line up.
   B51 +1: the one-word line is a bit wide for a logo, and the grey TA
   isn't really working.
   B54 +1: also a bit wide; the inner border on TA isn't really working
