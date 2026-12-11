@@ -258,4 +258,20 @@ window.RTB_VOTES = [
     comment:
       'Try other typefaces for line 2; on protected variants use a squarer, blocky mask with no holes between T and A, nor between B, I, L, L and E. On protected variants use a squarer, blocky mask: no hole between L and E or inside the final E on line 1, and a thinner mask around the unicycle',
   },
+  {
+    date: '2026-12-11',
+    voter: 'Em',
+    option: 'B78',
+    score: 5,
+    comment:
+      'Try other typefaces for line 2; on protected variants use a squarer, blocky mask with no holes between T and A, nor between B, I, L, L and E. On protected variants use a squarer, blocky mask: no hole between L and E or inside the final E on line 1, and a thinner mask around the unicycle. Move the R to the right to show a little more of its left leg',
+  },
+  {
+    date: '2026-12-11',
+    voter: 'Em',
+    option: 'M46',
+    score: 2,
+    comment:
+      'On protected variants use a blockier mask: no holes between R, T and B, no cutout on the right of the B (a straight line from its top curve to its bottom curve); use a thinner mask around the unicycle. I like how the bowl of the R is taller than half the letter height. Move the R to the right to show a little more of its left leg',
+  },
 ];

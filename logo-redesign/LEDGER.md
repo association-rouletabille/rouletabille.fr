@@ -329,6 +329,12 @@ and base layouts on patterns found in real logos (T2).
   from its top curve to its bottom curve) and thinner around the unicycle.
   M45 +1: same mask comments, and a less heavy typeface. On both M44 and
   M45, the bowl of the R taller than half the letter height is liked.
+- **M46**: M44 with RTB scaled down (to 1/1.41) as ROULE is in Path B's B78,
+  its top kept at the top of the R and its left edge in place; the
+  unicycle keeps its size and place, so it stands taller than the letters.
+  It is B78's simplified version. `build()` gained a `textScale` option.
+  M46 +2: same comments as M44, and move the R right to show a little more
+  of its left leg.
 
 ### Path B, round 3 (2026-12-11): grown from the simplified logo
 
@@ -391,17 +397,25 @@ and base layouts on patterns found in real logos (T2).
   lines justified, T under R and E under E. B74: Exo 2 Black, a quarter.
   B75: Exo 2 Black, a third. B76: Russo One, a quarter. B77: Russo One, a
   third.
-- **Results**: B70-B73 +2 (heavy square line 2, a quarter or a third of the
-  height, starting just right of the wheel). B74-B77 -1: the T aligned with
-  the R is visually less interesting than the T tucked against the wheel.
-  B71 and B73 raised to +5 (line 2 at a third of the height, in Exo 2 Black
-  and Russo One): a third works better than a quarter.
 - **B78**: B71 with both lines scaled down together (sizes and gap, by
   1/1.41) so the block fits in the height the R had in M44: ROULE's top at
   the top of the R, TA BILLE on the baseline. The unicycle keeps its size
   and place and now stands taller than the text. The second line is now at
   the wheel's widest point, so TA starts just right of the wheel (a fifth of
   its letter height clear); the final Es line up.
+  Its simplified version is M46 (below).
+- **B79**: B71 with the R and the unicycle kept exactly as in M44, and OULE
+  and TA BILLE scaled down together (as in B78) so the two lines stack in
+  the R's height: OULE's top level with the R's top, TA BILLE on its
+  baseline, starting under the O and ending under the final E. From a
+  sketch: the effect of B78 with the R kept big. Simplified: M44.
+- **Results**: B70-B73 +2 (heavy square line 2, a quarter or a third of the
+  height, starting just right of the wheel). B74-B77 -1: the T aligned with
+  the R is visually less interesting than the T tucked against the wheel.
+  B71 and B73 raised to +5 (line 2 at a third of the height, in Exo 2 Black
+  and Russo One): a third works better than a quarter.
+  B78 +5: same comments as B73, and move the R right to show a little more
+  of its left leg.
   B51 +1: the one-word line is a bit wide for a logo, and the grey TA
   isn't really working.
   B54 +1: also a bit wide; the inner border on TA isn't really working
