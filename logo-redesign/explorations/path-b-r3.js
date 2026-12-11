@@ -613,12 +613,27 @@
     };
     return logo;
   }
+  /* M46 (simplified page): M44 with RTB scaled down as ROULE is in B78. */
+  function scaledMark(f) {
+    const logo = { vb: [140, 100] };
+    logo.draw = (D) => {
+      const o = M44;
+      const w = uniWord(D, 'RTB', o);
+      const r = uniWord(D, 'RTB', { ...o, Hc: f * o.Hc });
+      const dx = w.inkL - r.inkL;
+      const y1 = -o.Hc + f * o.Hc;
+      const s =
+        `<g transform="translate(${dx} ${y1})">${r.letters}</g>` + w.uni;
+      return frame(logo, s, w.uLeft, dx + r.inkR, w.uTop, w.uBase, 0.06 * o.Hc);
+    };
+    return logo;
+  }
   def({
     id: 'B78',
     parent: 'B71',
     change: 'both lines scaled down to fit the height of the R',
     title: 'ROULE / TA BILLE in Exo 2 Black, both lines in the height of the R',
-    idea: "B71 with ROULE and TA BILLE scaled down together, in proportion, so the two lines fit in the height the R had in M44: ROULE's top stays at the top of the R and TA BILLE sits on the baseline. The unicycle keeps its size, so it now stands taller than the text. TA starts just right of the wheel and the final Es line up. Simplified: M44.",
+    idea: "B71 with ROULE and TA BILLE scaled down together, in proportion, so the two lines fit in the height the R had in M44: ROULE's top stays at the top of the R and TA BILLE sits on the baseline. The unicycle keeps its size, so it now stands taller than the text. TA starts just right of the wheel and the final Es line up. Simplified: M46, M44 with RTB scaled down the same way.",
     tags: {
       pattern: ['P2', 'P8'],
       shape: 'wide',
@@ -630,6 +645,81 @@
       tones: 1,
     },
     main: scaledBlock('exo', 900, 1 / 3),
+    mark: scaledMark(1 / (1 + 0.08 + 1 / 3)),
+  });
+
+  /* B79: B71 with the R kept full size (as in M44) and OULE + TA BILLE
+   * scaled down together (sizes and gap, as in B78) so the two lines fill
+   * the R's height: OULE's top level with the R's top, TA BILLE on the R's
+   * baseline. OULE keeps M44's distance from the R; TA BILLE starts under
+   * the O and ends under the final E. */
+  function bigR(font, weight, ratio) {
+    const logo = { vb: [200, 100] };
+    logo.draw = (D) => {
+      const o = M44;
+      const R = uniWord(D, 'R', o); // the R and the unicycle
+      // OULE keeps M44's distance from the R.
+      const gapRO = (() => {
+        const ro = uniWord(D, 'RO', o);
+        return (
+          ro.inkR - D.measure('O', o.font, o.weight).ink * ro.size - R.inkR
+        );
+      })();
+      const f = 1 / (1 + 0.08 + ratio); // block height back to Hc
+      const r = uniWord(D, 'OULE', { ...o, Hc: f * o.Hc });
+      const x0 = R.inkR + gapRO; // OULE's ink starts here
+      const dx = x0 - r.inkL;
+      const y1 = -o.Hc + f * o.Hc; // OULE's baseline
+      const end = dx + r.inkR;
+      const h2 = ratio * f * o.Hc;
+      const size2 = h2 / D.measure('T', font, weight).asc;
+      const chars = [...'TA BILLE'];
+      const ms = chars.map((ch) => D.measure(ch, font, weight));
+      const advs = ms.slice(0, -1).reduce((t, m) => t + m.adv, 0);
+      const last = ms[ms.length - 1];
+      const span = (advs + last.left + last.ink - ms[0].left) * size2;
+      const ls = (end - x0 - span) / (chars.length - 1);
+      let x = x0 - ms[0].left * size2;
+      let line2 = '';
+      chars.forEach((ch, i) => {
+        line2 += D.text(x, 0, ch, {
+          size: size2,
+          font,
+          weight,
+          anchor: 'start',
+        });
+        x += ms[i].adv * size2 + ls;
+      });
+      const line1 = `<g transform="translate(${dx} ${y1})">${r.letters}</g>`;
+      return frame(
+        logo,
+        R.letters + line1 + line2 + R.uni,
+        R.uLeft,
+        end,
+        R.uTop,
+        R.uBase,
+        0.06 * o.Hc,
+      );
+    };
+    return logo;
+  }
+  def({
+    id: 'B79',
+    parent: 'B71',
+    change: 'R full size, OULE and TA BILLE scaled down beside it',
+    title: 'Big R, OULE / TA BILLE in Exo 2 Black stacked in its height',
+    idea: "B71 with the R and the unicycle kept exactly as in M44, and OULE and TA BILLE scaled down together, in proportion, so the two lines stack in the R's height: OULE's top level with the top of the R, TA BILLE on the R's baseline. TA BILLE starts under the O and ends under the final E. The same effect as B78, with the R kept big. Simplified: M44.",
+    tags: {
+      pattern: ['P2', 'P8'],
+      shape: 'wide',
+      type: ['condensed', 'squarish'],
+      text: ['stacked', 'line-2-small', 'ends-aligned', 'big-r'],
+      unicycle: ['left', 'overlaps-r'],
+      skyline: 'none',
+      'line-2': '33%',
+      tones: 1,
+    },
+    main: bigR('exo', 900, 1 / 3),
     mark: mark(),
   });
 })();

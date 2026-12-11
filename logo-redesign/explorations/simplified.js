@@ -17,6 +17,9 @@
    *   sky: false | true            skyline (halves joined) on top of RTB
    *   below: null | string         name under RTB, as wide as the letters
    *   belowFont, belowWeight, belowStretch
+   *   textScale                    letters scaled about the R's top left corner;
+   *                                the unicycle keeps the size and place it has
+   *                                with full-size letters
    */
   function build(o) {
     const logo = { vb: [200, 100] };
@@ -64,8 +67,10 @@
       // o.drop: the unicycle stands lower than the letters (fraction of Hc).
       const uBase = (o.drop ?? 0) * Hc;
 
+      // o.textScale: the letters shrink about the R's top left corner.
+      const ts = o.textScale ?? 1;
       let xmin = uLeft;
-      let xmax = inkR;
+      let xmax = inkL + (inkR - inkL) * ts;
       let ymin = Math.min(-Hc, uBase - uh);
       let ymax = Math.max(0, uBase);
       let s = '';
@@ -84,9 +89,10 @@
       // Letters.
       // o.letterOutline: each letter gets a paper outline (drawn under it), so
       // overlapping letters stay separate.
+      let letters = '';
       for (const l of L) {
         if (o.letterOutline)
-          s += D.text(l.x, 0, l.ch, {
+          letters += D.text(l.x, 0, l.ch, {
             size,
             font,
             weight,
@@ -94,7 +100,7 @@
             cls: 'p',
             extra: `${extra} stroke="var(--paper)" stroke-width="${o.letterOutline * Hc * 2}" stroke-linejoin="round"`,
           });
-        s += D.text(l.x, 0, l.ch, {
+        letters += D.text(l.x, 0, l.ch, {
           size,
           font,
           weight,
@@ -102,6 +108,10 @@
           extra,
         });
       }
+      s +=
+        ts === 1
+          ? letters
+          : `<g transform="translate(${inkL} ${-Hc}) scale(${ts}) translate(${-inkL} ${Hc})">${letters}</g>`;
 
       // Name under RTB. belowAlign: 'letters' (as wide as RTB, default),
       // 'all' (from under the unicycle to the end of the B), 'centre'
@@ -626,5 +636,19 @@
     {},
     'M37',
     'typeface Saira Extra Condensed',
+  );
+  // ---- Text scaled down, unicycle unchanged (as in Path B's B78). ----
+  opt(
+    'M46',
+    'M44 with smaller letters',
+    "M44 with RTB scaled down (to 1/1.41, as ROULE in Path B's B78), its top kept at the top of the R and its left edge in place; the unicycle keeps its size and place, so it stands taller than the letters and the wheel meets the R as it meets ROULE in B78.",
+    lower(0.15, {
+      font: 'bigshoulders',
+      weight: 900,
+      textScale: 1 / (1 + 0.08 + 1 / 3),
+    }),
+    {},
+    'M44',
+    'letters scaled down, unicycle unchanged',
   );
 })();
