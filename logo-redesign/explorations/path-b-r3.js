@@ -722,4 +722,246 @@
     main: bigR('exo', 900, 1 / 3),
     mark: mark(),
   });
+
+  /* B80-B81: B79 with OULE's weight brought back to the R's. Scaled down,
+   * OULE's stems are thinner than the R's by the same factor.
+   * 'thick': OULE stays proportional but gets an ink outline that brings its
+   *   stems back to the R's stem width; it is drawn a little smaller so the
+   *   outlined letters keep the same height, and spaced by the outline.
+   * 'squish': OULE is only squished vertically (as ROULE in B66), so its
+   *   upright stems keep the R's width; the line gets wider.
+   * TA BILLE is fitted again so the final Es keep lining up. */
+  function bigRWeight(font, weight, ratio, mode) {
+    const logo = { vb: [200, 100] };
+    logo.draw = (D) => {
+      const o = M44;
+      const R = uniWord(D, 'R', o); // the R and the unicycle
+      // OULE keeps M44's distance from the R.
+      const ro = uniWord(D, 'RO', o);
+      const gapRO =
+        ro.inkR - D.measure('O', o.font, o.weight).ink * ro.size - R.inkR;
+      const x0 = R.inkR + gapRO; // OULE's ink starts here
+      const f = 1 / (1 + 0.08 + ratio); // block height back to Hc
+      let line1;
+      let end;
+      if (mode === 'thick') {
+        // Stem of the full-size R, measured on an I.
+        const S = D.measure('I', o.font, o.weight).ink * R.size;
+        // Outline t so that the shrunk stem plus t equals S, the letters
+        // shrunk further by t so the outlined height stays f * Hc.
+        const t = (S * (1 - f)) / (1 - S / o.Hc);
+        const fp = f - t / o.Hc;
+        const r = uniWord(D, 'OULE', {
+          ...o,
+          Hc: fp * o.Hc,
+          ls: o.ls + t / (fp * o.Hc),
+        });
+        const dx = x0 + t / 2 - r.inkL;
+        const y1 = -o.Hc + t / 2 + fp * o.Hc;
+        line1 = `<g transform="translate(${dx} ${y1})" stroke="var(--ink)" stroke-width="${t}" stroke-linejoin="miter">${r.letters}</g>`;
+        end = dx + r.inkR + t / 2;
+      } else {
+        const r = uniWord(D, 'OULE', o);
+        const dx = x0 - r.inkL;
+        const y1 = -o.Hc + f * o.Hc;
+        line1 = `<g transform="translate(${dx} ${y1}) scale(1 ${f})">${r.letters}</g>`;
+        end = dx + r.inkR;
+      }
+      const h2 = ratio * f * o.Hc;
+      const size2 = h2 / D.measure('T', font, weight).asc;
+      const chars = [...'TA BILLE'];
+      const ms = chars.map((ch) => D.measure(ch, font, weight));
+      const advs = ms.slice(0, -1).reduce((t, m) => t + m.adv, 0);
+      const last = ms[ms.length - 1];
+      const span = (advs + last.left + last.ink - ms[0].left) * size2;
+      const ls = (end - x0 - span) / (chars.length - 1);
+      let x = x0 - ms[0].left * size2;
+      let line2 = '';
+      chars.forEach((ch, i) => {
+        line2 += D.text(x, 0, ch, {
+          size: size2,
+          font,
+          weight,
+          anchor: 'start',
+        });
+        x += ms[i].adv * size2 + ls;
+      });
+      return frame(
+        logo,
+        R.letters + line1 + line2 + R.uni,
+        R.uLeft,
+        end,
+        R.uTop,
+        R.uBase,
+        0.06 * o.Hc,
+      );
+    };
+    return logo;
+  }
+  for (const [id, mode, change, how] of [
+    [
+      'B80',
+      'thick',
+      "OULE thickened to the R's weight",
+      "OULE keeps its proportions but gets an ink outline that brings its stems back to the width of the R's, so the R no longer looks heavier; it is drawn a little smaller to keep the same height, and spaced a little more.",
+    ],
+    [
+      'B81',
+      'squish',
+      'OULE squished vertically only',
+      "OULE is only squished vertically, not narrowed, so its upright stems keep the width of the R's; the line gets wider and TA BILLE spreads with it.",
+    ],
+  ]) {
+    def({
+      id,
+      parent: 'B79',
+      change,
+      title: `Big R, OULE / TA BILLE in its height, ${change}`,
+      idea: `B79, where the shrunk OULE looked lighter than the full-size R. ${how} TA BILLE still ends under the final E. Simplified: M44.`,
+      tags: {
+        pattern: ['P2', 'P8'],
+        shape: 'wide',
+        type: ['condensed', 'squarish'],
+        text: ['stacked', 'line-2-small', 'ends-aligned', 'big-r'],
+        unicycle: ['left', 'overlaps-r'],
+        skyline: 'none',
+        'line-2': '33%',
+        tones: 1,
+      },
+      main: bigRWeight('exo', 900, 1 / 3, mode),
+      mark: mark(),
+    });
+  }
+
+  /* Lays out `word` on the baseline y = 0 from x = 0: capitals for the
+   * indexes in `big`, small caps (capitals at 72% of the height) for the
+   * rest. thick: the small caps get an ink outline that brings their stems
+   * back to the capitals' stem width, drawn a little smaller to keep their
+   * height. Returns the svg and the ink extents. */
+  function smallCapsRow(D, word, big, thick) {
+    const o = M44;
+    const size = o.Hc / D.measure('R', o.font, o.weight).asc;
+    const sc = 0.72; // small-cap height, share of the cap height
+    const S = D.measure('I', o.font, o.weight).ink * size;
+    const t = thick ? (S * (1 - sc)) / (1 - S / o.Hc) : 0;
+    const fp = sc - t / o.Hc; // drawn size of the small caps
+    const ls = o.ls * o.Hc;
+    let x = 0;
+    let caps = '';
+    let small = '';
+    let inkL = null;
+    let inkR = 0;
+    [...word].forEach((ch, i) => {
+      const isBig = big.includes(i);
+      const m = D.measure(ch, o.font, o.weight);
+      const sz = isBig ? size : fp * size;
+      const pad = isBig ? 0 : t / 2;
+      const t1 = { size: sz, font: o.font, weight: o.weight, anchor: 'start' };
+      if (isBig) caps += D.text(x, 0, ch, t1);
+      else small += D.text(x + pad, -pad, ch, t1);
+      if (inkL === null) inkL = x + m.left * sz;
+      inkR = x + pad + (m.left + m.ink) * sz + pad;
+      x += m.adv * sz + 2 * pad + ls;
+    });
+    const smallG = thick
+      ? `<g stroke="var(--ink)" stroke-width="${t}" stroke-linejoin="miter">${small}</g>`
+      : small;
+    return { s: caps + smallG, inkL, inkR };
+  }
+
+  /* B82-B83: B51 in small caps. R, T and B stay full capitals, OULE, A and
+   * ILLE are small caps, all in black. Big Shoulders has no small caps, so
+   * they are made from smaller capitals; B83 adds the outline (as OULE in
+   * B80) so they keep the capitals' weight. */
+  function smallCaps(thick) {
+    const logo = { vb: [200, 60] };
+    logo.draw = (D) => {
+      const R = uniWord(D, 'R', M44); // the R and the unicycle
+      const row = smallCapsRow(D, 'ROULETABILLE', [0, 5, 7], thick);
+      return frame(
+        logo,
+        row.s + R.uni,
+        R.uLeft,
+        row.inkR,
+        R.uTop,
+        R.uBase,
+        0.06 * M44.Hc,
+      );
+    };
+    return logo;
+  }
+  for (const [id, thick, change, how] of [
+    [
+      'B82',
+      false,
+      'small caps, no shade',
+      'The small caps are plain smaller capitals, so they are a little lighter than R, T and B.',
+    ],
+    [
+      'B83',
+      true,
+      "small caps at the capitals' weight, no shade",
+      'The small caps get an ink outline that brings their stems back to the weight of R, T and B, as real small caps would be drawn.',
+    ],
+  ]) {
+    def({
+      id,
+      parent: 'B51',
+      change,
+      title: `RouleTaBille in one word, ${change}`,
+      idea: `B51 with OULE, A and ILLE in small caps (capitals at 72% of the height, on the same baseline) and R, T and B as full capitals, so the three words show through the case alone; TA is black like the rest. ${how} Simplified: M44.`,
+      tags: {
+        ...ONE,
+        text: ['one-line', 'one-word', 'small-caps'],
+        tones: 1,
+      },
+      main: smallCaps(thick),
+      mark: mark(),
+    });
+  }
+
+  /* B84: B82 on two lines. Roule stays as it is; TaBille, at the same
+   * heights, goes on a second line under the unicycle and Roule, its final
+   * E under the final E of Roule. */
+  function smallCapsTwoLines() {
+    const logo = { vb: [200, 100] };
+    logo.draw = (D) => {
+      const o = M44;
+      const R = uniWord(D, 'R', o); // the R and the unicycle
+      const l1 = smallCapsRow(D, 'ROULE', [0], false);
+      const l2 = smallCapsRow(D, 'TABILLE', [0, 2], false);
+      const dx = l1.inkR - l2.inkR; // final Es aligned
+      const y2 = R.uBase + 0.1 * o.Hc + o.Hc; // just under the wheel
+      const s =
+        l1.s + `<g transform="translate(${dx} ${y2})">${l2.s}</g>` + R.uni;
+      return frame(
+        logo,
+        s,
+        Math.min(R.uLeft, dx + l2.inkL),
+        l1.inkR,
+        R.uTop,
+        y2,
+        0.06 * o.Hc,
+      );
+    };
+    return logo;
+  }
+  def({
+    id: 'B84',
+    parent: 'B82',
+    change: 'TaBille on a second line, under the unicycle and Roule',
+    title: 'Roule / TaBille in small caps, two lines',
+    idea: 'B82 on two lines: Roule stays as it is, with the unicycle over its R; TaBille, at the same heights (T and B capitals, a and ille small caps), goes on a second line under the unicycle and Roule, its final E under the final E of Roule. Simplified: M44.',
+    tags: {
+      pattern: ['P2', 'P8'],
+      shape: 'wide',
+      type: 'condensed',
+      text: ['stacked', 'small-caps', 'ends-aligned'],
+      unicycle: ['left', 'overlaps-r'],
+      skyline: 'none',
+      tones: 1,
+    },
+    main: smallCapsTwoLines(),
+    mark: mark(),
+  });
 })();
