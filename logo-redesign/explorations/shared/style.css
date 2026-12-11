@@ -19,6 +19,31 @@ body {
   line-height: 1.45;
 }
 
+/* Links between the exploration pages. */
+.pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  margin-bottom: 0.75rem;
+}
+.pages a {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.15rem 0.7rem;
+  text-decoration: none;
+  color: inherit;
+  background: var(--card-bg);
+}
+.pages a:hover {
+  border-color: var(--page-fg);
+}
+.pages a[aria-current='page'] {
+  background: var(--page-fg);
+  color: #fff;
+  border-color: var(--page-fg);
+}
+
 h1 {
   font-family: monospace;
   margin: 0.5rem 0;
@@ -201,7 +226,6 @@ svg .ip {
   background: #eeebe3;
   border-radius: 4px;
   padding: 0 0.35rem;
-  cursor: pointer;
 }
 
 .hero {
@@ -329,20 +353,50 @@ figcaption {
 }
 
 .votes {
-  font-size: 0.82rem;
-  border-top: 1px solid var(--line);
-  padding-top: 0.4rem;
-}
-.votes:empty {
-  display: none;
+  font-size: 0.85rem;
+  background: #fffbe8;
+  border: 1px solid #e8dca8;
+  border-radius: 6px;
+  padding: 0.45rem 0.7rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
 }
 .vote {
   display: flex;
-  gap: 0.5rem;
+  gap: 0.6rem;
 }
 .vote b {
   font-family: monospace;
+  font-size: 1rem;
   min-width: 2.2em;
+}
+.vote .voter {
+  font-weight: 600;
+}
+.vote ul {
+  margin: 0.15rem 0 0;
+  padding-left: 1.1rem;
+}
+
+/* Voted options stand out from the rest. */
+.card.voted {
+  border-width: 3px;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 12%);
+}
+.card.voted-pos {
+  border-color: #3f9a55;
+  background: #f3faf1;
+}
+.card.voted-neg {
+  border-color: #c4574c;
+  background: #fcf3f1;
+}
+.card.voted-zero {
+  border-color: #b9a55a;
+}
+.card.voted .card-score {
+  font-size: 1.3rem;
 }
 .pos {
   color: #1d6b2f;

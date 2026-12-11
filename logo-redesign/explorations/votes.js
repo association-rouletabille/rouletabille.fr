@@ -1,4 +1,245 @@
 /* Votes shown on the pages. Mirror of votes.md (the record): every vote
  * recorded there is added here too, in the same order.
  * { date: 'YYYY-MM-DD', voter: 'Name', option: 'A01', score: 2, comment: '' } */
-window.RTB_VOTES = [];
+window.RTB_VOTES = [
+  { date: '2026-12-11', voter: 'Em', option: 'B70', score: 2, comment: '' },
+  { date: '2026-12-11', voter: 'Em', option: 'B71', score: 2, comment: '' },
+  { date: '2026-12-11', voter: 'Em', option: 'B72', score: 2, comment: '' },
+  { date: '2026-12-11', voter: 'Em', option: 'B73', score: 2, comment: '' },
+  {
+    date: '2026-12-11',
+    voter: 'Em',
+    option: 'B74',
+    score: -1,
+    comment: 'T aligned with R is visually less interesting than B70-B73',
+  },
+  {
+    date: '2026-12-11',
+    voter: 'Em',
+    option: 'B75',
+    score: -1,
+    comment: 'T aligned with R is visually less interesting than B70-B73',
+  },
+  {
+    date: '2026-12-11',
+    voter: 'Em',
+    option: 'B76',
+    score: -1,
+    comment: 'T aligned with R is visually less interesting than B70-B73',
+  },
+  {
+    date: '2026-12-11',
+    voter: 'Em',
+    option: 'B77',
+    score: -1,
+    comment: 'T aligned with R is visually less interesting than B70-B73',
+  },
+  { date: '2026-12-11', voter: 'Em', option: 'M44', score: 2, comment: '' },
+  {
+    date: '2026-12-11',
+    voter: 'Em',
+    option: 'B51',
+    score: 1,
+    comment: "A bit wide for a logo; the TA shade isn't really working",
+  },
+  {
+    date: '2026-12-11',
+    voter: 'Em',
+    option: 'B54',
+    score: 1,
+    comment:
+      "A bit wide for a logo; the TA border isn't really working (maybe too thick?) and doesn't render well at small sizes",
+  },
+  {
+    date: '2026-12-11',
+    voter: 'Em',
+    option: 'B63',
+    score: 1,
+    comment:
+      "The handwriting brings something, but an arc may render better than a straight rising line; the current typefaces don't work well; the mask around line 2 is too large on the protected variants",
+  },
+  {
+    date: '2026-12-11',
+    voter: 'Em',
+    option: 'B64',
+    score: 1,
+    comment:
+      "The handwriting brings something, but an arc may render better than a straight rising line; the current typefaces don't work well; the mask around line 2 is too large on the protected variants",
+  },
+  {
+    date: '2026-12-11',
+    voter: 'Em',
+    option: 'B65',
+    score: 1,
+    comment:
+      "The handwriting brings something, but an arc may render better than a straight rising line; the current typefaces don't work well; the mask around line 2 is too large on the protected variants",
+  },
+  {
+    date: '2026-12-11',
+    voter: 'Em',
+    option: 'B70',
+    score: 2,
+    comment:
+      'Try other typefaces for line 2; on protected variants use a squarer, blocky mask with no holes between T and A, nor between B, I, L, L and E',
+  },
+  {
+    date: '2026-12-11',
+    voter: 'Em',
+    option: 'B71',
+    score: 2,
+    comment:
+      'Try other typefaces for line 2; on protected variants use a squarer, blocky mask with no holes between T and A, nor between B, I, L, L and E',
+  },
+  {
+    date: '2026-12-11',
+    voter: 'Em',
+    option: 'B72',
+    score: 2,
+    comment:
+      'Try other typefaces for line 2; on protected variants use a squarer, blocky mask with no holes between T and A, nor between B, I, L, L and E',
+  },
+  {
+    date: '2026-12-11',
+    voter: 'Em',
+    option: 'B73',
+    score: 2,
+    comment:
+      'Try other typefaces for line 2; on protected variants use a squarer, blocky mask with no holes between T and A, nor between B, I, L, L and E',
+  },
+  {
+    date: '2026-12-11',
+    voter: 'Em',
+    option: 'B70',
+    score: 2,
+    comment:
+      'Try other typefaces for line 2; on protected variants use a squarer, blocky mask with no holes between T and A, nor between B, I, L, L and E. On protected variants use a squarer, blocky mask: no hole between L and E or inside the final E on line 1, and a thinner mask around the unicycle',
+  },
+  {
+    date: '2026-12-11',
+    voter: 'Em',
+    option: 'B71',
+    score: 2,
+    comment:
+      'Try other typefaces for line 2; on protected variants use a squarer, blocky mask with no holes between T and A, nor between B, I, L, L and E. On protected variants use a squarer, blocky mask: no hole between L and E or inside the final E on line 1, and a thinner mask around the unicycle',
+  },
+  {
+    date: '2026-12-11',
+    voter: 'Em',
+    option: 'B72',
+    score: 2,
+    comment:
+      'Try other typefaces for line 2; on protected variants use a squarer, blocky mask with no holes between T and A, nor between B, I, L, L and E. On protected variants use a squarer, blocky mask: no hole between L and E or inside the final E on line 1, and a thinner mask around the unicycle',
+  },
+  {
+    date: '2026-12-11',
+    voter: 'Em',
+    option: 'B73',
+    score: 2,
+    comment:
+      'Try other typefaces for line 2; on protected variants use a squarer, blocky mask with no holes between T and A, nor between B, I, L, L and E. On protected variants use a squarer, blocky mask: no hole between L and E or inside the final E on line 1, and a thinner mask around the unicycle',
+  },
+  {
+    date: '2026-12-11',
+    voter: 'Em',
+    option: 'B74',
+    score: -1,
+    comment:
+      'T aligned with R is visually less interesting than B70-B73. On protected variants use a squarer, blocky mask: no hole between L and E or inside the final E on line 1, and a thinner mask around the unicycle',
+  },
+  {
+    date: '2026-12-11',
+    voter: 'Em',
+    option: 'B75',
+    score: -1,
+    comment:
+      'T aligned with R is visually less interesting than B70-B73. On protected variants use a squarer, blocky mask: no hole between L and E or inside the final E on line 1, and a thinner mask around the unicycle',
+  },
+  {
+    date: '2026-12-11',
+    voter: 'Em',
+    option: 'B76',
+    score: -1,
+    comment:
+      'T aligned with R is visually less interesting than B70-B73. On protected variants use a squarer, blocky mask: no hole between L and E or inside the final E on line 1, and a thinner mask around the unicycle',
+  },
+  {
+    date: '2026-12-11',
+    voter: 'Em',
+    option: 'B77',
+    score: -1,
+    comment:
+      'T aligned with R is visually less interesting than B70-B73. On protected variants use a squarer, blocky mask: no hole between L and E or inside the final E on line 1, and a thinner mask around the unicycle',
+  },
+  {
+    date: '2026-12-11',
+    voter: 'Em',
+    option: 'B51',
+    score: 1,
+    comment:
+      "A bit wide for a logo; the TA shade isn't really working. On protected variants use a squarer, blocky mask: no hole between L and E or inside the final E on line 1, and a thinner mask around the unicycle",
+  },
+  {
+    date: '2026-12-11',
+    voter: 'Em',
+    option: 'B54',
+    score: 1,
+    comment:
+      "A bit wide for a logo; the TA border isn't really working (maybe too thick?) and doesn't render well at small sizes. On protected variants use a squarer, blocky mask: no hole between L and E or inside the final E on line 1, and a thinner mask around the unicycle",
+  },
+  {
+    date: '2026-12-11',
+    voter: 'Em',
+    option: 'B63',
+    score: 1,
+    comment:
+      "The handwriting brings something, but an arc may render better than a straight rising line; the current typefaces don't work well; the mask around line 2 is too large on the protected variants. On protected variants use a squarer, blocky mask: no hole between L and E or inside the final E on line 1, and a thinner mask around the unicycle",
+  },
+  {
+    date: '2026-12-11',
+    voter: 'Em',
+    option: 'B64',
+    score: 1,
+    comment:
+      "The handwriting brings something, but an arc may render better than a straight rising line; the current typefaces don't work well; the mask around line 2 is too large on the protected variants. On protected variants use a squarer, blocky mask: no hole between L and E or inside the final E on line 1, and a thinner mask around the unicycle",
+  },
+  {
+    date: '2026-12-11',
+    voter: 'Em',
+    option: 'B65',
+    score: 1,
+    comment:
+      "The handwriting brings something, but an arc may render better than a straight rising line; the current typefaces don't work well; the mask around line 2 is too large on the protected variants. On protected variants use a squarer, blocky mask: no hole between L and E or inside the final E on line 1, and a thinner mask around the unicycle",
+  },
+  {
+    date: '2026-12-11',
+    voter: 'Em',
+    option: 'M44',
+    score: 2,
+    comment:
+      'On protected variants use a blockier mask: no holes between R, T and B, no cutout on the right of the B (a straight line from its top curve to its bottom curve), and a thinner mask around the unicycle',
+  },
+  {
+    date: '2026-12-11',
+    voter: 'Em',
+    option: 'M45',
+    score: 1,
+    comment:
+      'On protected variants use a blockier mask: no holes between R, T and B, no cutout on the right of the B (a straight line from its top curve to its bottom curve); use a thinner mask around the unicycle; use a less heavy typeface. I like how the bowl of the R is taller than half the letter height',
+  },
+  {
+    date: '2026-12-11',
+    voter: 'Em',
+    option: 'M44',
+    score: 2,
+    comment:
+      'On protected variants use a blockier mask: no holes between R, T and B, no cutout on the right of the B (a straight line from its top curve to its bottom curve), and a thinner mask around the unicycle. I like how the bowl of the R is taller than half the letter height',
+  },
+  {
+    date: '2026-12-11',
+    voter: 'Em',
+    option: 'M44',
+    score: 2,
+    comment:
+      'On protected variants use a blockier mask: no holes between R, T and B, no cutout on the right of the B (a straight line from its top curve to its bottom curve); use a thinner mask around the unicycle. I like how the bowl of the R is taller than half the letter height',
+  },
+];

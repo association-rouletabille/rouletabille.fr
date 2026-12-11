@@ -182,6 +182,10 @@ the page:
 - **Next round proposal**: which options to refine, and which single
   change to try on each.
 
+On the cards, voted options stand out (a thick green outline for a positive
+average, red for a negative one), and each voter's latest vote and its
+comment are listed under the option's description.
+
 Refinement rules:
 
 - Change **one thing** per refinement (the font, the unicycle's position,
