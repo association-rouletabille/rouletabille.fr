@@ -409,6 +409,22 @@ and base layouts on patterns found in real logos (T2).
   the R's height: OULE's top level with the R's top, TA BILLE on its
   baseline, starting under the O and ending under the final E. From a
   sketch: the effect of B78 with the R kept big. Simplified: M44.
+- **B80-B81**: B79, where the shrunk OULE looked lighter than the full-size
+  R (scaling thins the stems by the same factor). TA BILLE is refitted so
+  the Es still line up. B80: OULE keeps its proportions with an ink outline
+  that brings its stems back to the R's stem width (measured on an I),
+  drawn a little smaller to keep the height and spaced by the outline.
+  B81: OULE squished vertically only, so its upright stems keep the R's
+  width; the line gets wider.
+- **B82-B83**: B51 in small caps: R, T and B full capitals, OULE, A and
+  ILLE small caps (capitals at 72% of the height, same baseline), all
+  black. Big Shoulders has no small caps, so they are smaller capitals.
+  B82: plain, so a little lighter. B83: with the B80 ink outline, at the
+  capitals' weight.
+- **B84**: B82 on two lines. Roule stays as it is; TaBille, at the same
+  heights, goes on a second line just under the unicycle (a gap of 10% of
+  the letter height under the wheel), spanning under the unicycle and
+  Roule, its final E under the final E of Roule.
 - **Results**: B70-B73 +2 (heavy square line 2, a quarter or a third of the
   height, starting just right of the wheel). B74-B77 -1: the T aligned with
   the R is visually less interesting than the T tucked against the wheel.
