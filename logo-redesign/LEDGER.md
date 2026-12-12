@@ -462,6 +462,13 @@ and base layouts on patterns found in real logos (T2).
   flood-filling from the outside, and a paper rectangle on its bounds goes
   under the R (in a heavy letter the rectangle's corners fall inside the
   ink).
+- **B96**: B95 with the R further over the wheel, covering 20% of its
+  diameter instead of 14%.
+- **B97-B100**: B71 and B96 in italics, ROULE only (B97 from B71, B99
+  from B96) or both lines (B98, B100). Neither Big Shoulders nor Exo 2 is
+  loaded with an italic, so the letters are slanted 10° to the right about
+  their baseline (an oblique); the unicycle is not slanted. Lines keep
+  their baselines, so the ends stay aligned at the baseline.
 - **Results**: B70-B73 +2 (heavy square line 2, a quarter or a third of the
   height, starting just right of the wheel). B74-B77 -1: the T aligned with
   the R is visually less interesting than the T tucked against the wheel.
@@ -489,6 +496,9 @@ and base layouts on patterns found in real logos (T2).
   B88 +2: TA BILLE at half the height works as well as B87's third.
   B94 +2, raised to +5: R ULE in Big Shoulders against the unicycle-O, the wheel easing
   off the R and U, TA BILLE at a third close underneath.
+  B96 +5: the R in front of the wheel, over a fifth of it, with an opaque
+  counter.
+  B73, B78 and B94 lowered from +5 to +2 (comments kept).
 
 ## What works / what doesn't
 

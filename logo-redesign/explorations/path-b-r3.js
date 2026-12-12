@@ -84,6 +84,15 @@
     return `<g transform="translate(${-(xmin + xmax) / 2} ${-(ymin + ymax) / 2})">${s}</g>`;
   }
 
+  /* Italics: letters slanted to the right about their baseline y (the
+   * typefaces have no true italic, so all of them get the same oblique). */
+  const SLANT = 10; // degrees
+  const slantDx = (h) => h * Math.tan((SLANT * Math.PI) / 180);
+  const slant = (svg, y, on) =>
+    on
+      ? `<g transform="translate(0 ${y}) skewX(${-SLANT}) translate(0 ${-y})">${svg}</g>`
+      : svg;
+
   /* Main logo. start: where TA BILLE starts, 'uni-left' (under the left of
    * the unicycle), 'uni-centre' (under the middle of the unicycle), 'r'
    * (under the R), 'centred' (the line centred under ROULE and the unicycle). */
@@ -238,7 +247,7 @@
    * of the second line, pulled left by a quarter of its letter height so the
    * wheel nibbles the top left of the T; the letter spacing is then set so
    * the final E of BILLE ends where the final E of ROULE ends. */
-  function squareLine(font, weight, ratio = 0.5, eat = 0.25) {
+  function squareLine(font, weight, ratio = 0.5, eat = 0.25, italic = {}) {
     const logo = { vb: [200, 100] };
     logo.draw = (D) => {
       const o = M44;
@@ -278,9 +287,9 @@
       });
       return frame(
         logo,
-        line2 + w.s,
+        slant(line2, y2, italic.l2) + slant(w.letters, 0, italic.l1) + w.uni,
         Math.min(w.uLeft, a),
-        w.inkR,
+        w.inkR + (italic.l1 ? slantDx(o.Hc) : italic.l2 ? slantDx(h2) : 0),
         w.uTop,
         Math.max(y2, w.uBase),
         0.06 * o.Hc,
@@ -1048,6 +1057,7 @@
     gap2 = 0.22,
     uOverlap = 0.08,
     rFront = false,
+    italic = {},
     rOverlap = null,
     saddleGap = null,
     line1 = null,
@@ -1113,8 +1123,14 @@
       const span = (advs + last.left + last.ink - ms[0].left) * size2;
       const ls = (inkR - inkL - span) / (chars.length - 1);
       let x2 = inkL - ms[0].left * size2;
+      let l2 = '';
       chars.forEach((ch, i) => {
-        s += D.text(x2, y2, ch, { size: size2, font, weight, anchor: 'start' });
+        l2 += D.text(x2, y2, ch, {
+          size: size2,
+          font,
+          weight,
+          anchor: 'start',
+        });
         x2 += ms[i].adv * size2 + ls;
       });
       // The R in front: paper over its counter, a paper cut, then the ink.
@@ -1141,9 +1157,15 @@
       }
       return frame(
         logo,
-        s + uni + (rFront ? front() : ''),
+        slant(s, 0, italic.l1) +
+          slant(l2, y2, italic.l2) +
+          uni +
+          (rFront ? slant(front(), 0, italic.l1) : ''),
         Math.min(inkL, wx),
-        Math.max(inkR, wx + uw),
+        Math.max(
+          inkR + (italic.l1 ? slantDx(Hc) : italic.l2 ? slantDx(h2) : 0),
+          wx + uw,
+        ),
         uBase - uh,
         y2,
         0.06 * Hc,
@@ -1406,4 +1428,82 @@
     }),
     mark: mark(),
   });
+  def({
+    id: 'B96',
+    parent: 'B95',
+    change: 'the R further over the wheel',
+    title: 'The unicycle is the O, the R further over the wheel',
+    idea: "B95 with the R moved slightly further right, over more of the wheel: it covers 20% of the wheel's diameter instead of 14%. Paper cut and opaque counter as in B95. Simplified: M44.",
+    tags: {
+      pattern: 'P8',
+      shape: 'landscape',
+      type: ['condensed', 'geometric'],
+      weight: 'black',
+      text: ['stacked', 'line-2-small', 'ends-aligned'],
+      unicycle: ['in-letter', 'behind-r'],
+      skyline: 'none',
+      letter: 'wheel-O',
+      'line-2': '33%',
+      tones: 1,
+    },
+    main: wheelO({
+      ratio: 1 / 3,
+      gap2: 0.08,
+      rOverlap: 0.2,
+      uOverlap: 0.04,
+      rFront: true,
+      saddleGap: 0.05,
+      line1: { font: 'bigshoulders', weight: 900 },
+    }),
+    mark: mark(),
+  });
+  /* B97-B100: B71 and B96 in italics: line 1 only, or both lines. */
+  const B96 = {
+    ratio: 1 / 3,
+    gap2: 0.08,
+    rOverlap: 0.2,
+    uOverlap: 0.04,
+    rFront: true,
+    saddleGap: 0.05,
+    line1: { font: 'bigshoulders', weight: 900 },
+  };
+  for (const [id, parent, both] of [
+    ['B97', 'B71', false],
+    ['B98', 'B71', true],
+    ['B99', 'B96', false],
+    ['B100', 'B96', true],
+  ]) {
+    const italic = { l1: true, l2: both };
+    const which = both ? 'both lines' : 'ROULE';
+    const b71 = parent === 'B71';
+    def({
+      id,
+      parent,
+      change: `${which} in italics`,
+      title: `${b71 ? 'ROULE / TA BILLE in Exo 2 Black at a third' : 'The unicycle is the O, the R over the wheel'}, ${which} in italics`,
+      idea: `${parent} with ${both ? 'both lines' : 'ROULE in italics, TA BILLE upright as it was'}${both ? ' in italics' : ''}: the letters lean right by ${SLANT}° about their baseline (an oblique, the same for every typeface). The unicycle is not slanted. The ends stay aligned at the baseline. Simplified: M44.`,
+      tags: {
+        pattern: b71 ? ['P2', 'P8'] : 'P8',
+        shape: b71 ? 'wide' : 'landscape',
+        type: b71
+          ? ['condensed', 'squarish', 'italic']
+          : ['condensed', 'geometric', 'italic'],
+        text: [
+          'stacked',
+          'line-2-small',
+          'ends-aligned',
+          both ? 'italic-both' : 'italic-line-1',
+        ],
+        unicycle: b71 ? ['left', 'overlaps-r'] : ['in-letter', 'behind-r'],
+        skyline: 'none',
+        ...(b71 ? {} : { letter: 'wheel-O' }),
+        'line-2': '33%',
+        tones: 1,
+      },
+      main: b71
+        ? squareLine('exo', 900, 1 / 3, -0.2, italic)
+        : wheelO({ ...B96, italic }),
+      mark: mark(),
+    });
+  }
 })();
