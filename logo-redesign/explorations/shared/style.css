@@ -378,6 +378,31 @@ figcaption {
   margin: 0.15rem 0 0;
   padding-left: 1.1rem;
 }
+/* Remarks inherited from voted ancestors: quieter than the card's own. */
+.votes .inherited {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  color: #6b6450;
+}
+.votes > .vote + .inherited {
+  border-top: 1px dashed #e0d39c;
+  padding-top: 0.4rem;
+}
+.inherited-title {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.inherited .vote b {
+  font-size: 0.85rem;
+}
+.vote li.resolved {
+  color: #9a947f;
+}
+.vote li.resolved small {
+  font-style: italic;
+}
 
 /* Voted options stand out from the rest. */
 .card.voted {

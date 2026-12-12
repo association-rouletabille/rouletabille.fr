@@ -134,6 +134,19 @@ scores.
 ("too busy", "the font feels childish", "the unicycle reads well at 40 px").
 Recurring comments become tags or new refinement ideas.
 
+A comment carries over to the options refined from it: each card also
+shows the comments on its voted ancestors (its parent, the parent's
+parent, and so on), so a comment on a refinement only needs what is new.
+
+**Commenting without voting**: a line with no score is a comment. It
+never counts in the scores, and every comment is kept (not only the
+latest). A remark written 'Resolves "<inherited remark>"' strikes that
+inherited remark out on the option and on the options refined from it:
+
+```text
+B84: Resolves "A bit wide for a logo"
+```
+
 ## Where votes are kept
 
 - [`votes.md`](votes.md) is **the record**: one line per vote, in the order
@@ -142,7 +155,8 @@ Recurring comments become tags or new refinement ideas.
   show. Both files are updated together each time votes are recorded, and
   committed to git, so the history is kept.
 
-Columns of the record: date, voter, option, score, comment.
+Columns of the record: date, voter, option, score (`—` for a comment
+without a vote), comment.
 
 ## Tags
 
@@ -184,7 +198,8 @@ the page:
 
 On the cards, voted options stand out (a thick green outline for a positive
 average, red for a negative one), and each voter's latest vote and its
-comment are listed under the option's description.
+comment are listed under the option's description,
+followed by the comments inherited from its voted ancestors.
 
 Refinement rules:
 

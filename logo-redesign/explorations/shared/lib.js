@@ -806,17 +806,22 @@
   async function render(letter) {
     await loadFonts();
     const opts = options.filter((o) => o.id.startsWith(letter));
-    const votes = latestVotes(
-      (window.RTB_VOTES || []).filter((v) =>
-        v.option.toUpperCase().startsWith(letter),
-      ),
+    const entries = (window.RTB_VOTES || []).filter((v) =>
+      v.option.toUpperCase().startsWith(letter),
     );
-    const byOpt = new Map();
-    for (const v of votes) {
-      const k = v.option.toUpperCase();
-      if (!byOpt.has(k)) byOpt.set(k, []);
-      byOpt.get(k).push(v);
-    }
+    // Scored lines are votes (latest per voter counts); lines without a
+    // score are comments, all kept, and never count in the scores.
+    const group = (list) => {
+      const m = new Map();
+      for (const v of list) {
+        const k = v.option.toUpperCase();
+        if (!m.has(k)) m.set(k, []);
+        m.get(k).push(v);
+      }
+      return m;
+    };
+    const byOpt = group(latestVotes(entries.filter((v) => v.score != null)));
+    const notesBy = group(entries.filter((v) => v.score == null));
 
     // Hidden definitions: filters and one group per logo.
     let defs = defsHtml();
@@ -878,13 +883,37 @@
       const grid = document.createElement('div');
       grid.className = 'cards';
       for (const o of shown.filter((x) => x.round === r))
-        grid.append(card(o, byOpt.get(o.id.toUpperCase()) || []));
+        grid.append(
+          card(o, {
+            votes: byOpt.get(o.id.toUpperCase()) || [],
+            notes: notesBy.get(o.id.toUpperCase()) || [],
+            ancestors: inherited(o, byOpt, notesBy),
+          }),
+        );
       box.append(grid);
       main.append(box);
     }
   }
 
-  function card(o, votes) {
+  /* The commented ancestors of an option, nearest first:
+   * { id, votes, notes }. Their comments surface on the option's card, so a
+   * comment on a parent is not repeated on its children. */
+  function inherited(o, byOpt, notesBy) {
+    const byId = new Map(options.map((x) => [x.id.toUpperCase(), x]));
+    const out = [];
+    const seen = new Set([o.id.toUpperCase()]);
+    let p = o.parent && byId.get(o.parent.toUpperCase());
+    while (p && !seen.has(p.id.toUpperCase())) {
+      seen.add(p.id.toUpperCase());
+      const votes = byOpt.get(p.id.toUpperCase()) || [];
+      const notes = notesBy.get(p.id.toUpperCase()) || [];
+      if (votes.length || notes.length) out.push({ id: p.id, votes, notes });
+      p = p.parent && byId.get(p.parent.toUpperCase());
+    }
+    return out;
+  }
+
+  function card(o, { votes, notes, ancestors }) {
     const sid = o.id.replace(/\./g, '_');
     const M = `sym-${sid}-main`;
     const K = o.mark ? `sym-${sid}-mark` : M;
@@ -915,7 +944,7 @@
       </div>
       <div class="card-idea">${esc(o.idea)}</div>
       <div class="card-meta">Round ${o.round}${o.parent ? ` · refines <b class="mono">${esc(o.parent)}</b>` : ''}${o.change ? ` · change: ${esc(o.change)}` : ''}</div>
-      ${votesHtml(votes)}
+      ${votesHtml(o.id, votes, notes, ancestors)}
       <div class="tags">${tags.map((t) => `<span class="tag" data-tag="${esc(t)}">${esc(t)}</span>`).join('')}</div>
       <div class="hero">
         <figure>${inst(M, mvb, 'v-dark', { box: [340, 250] })}<figcaption>main</figcaption></figure>
@@ -949,26 +978,101 @@
     return el;
   }
 
-  /* Each voter's latest vote, its comment split into one item per remark
-   * (remarks are separated by "; " or ". "). */
-  function votesHtml(votes) {
-    if (!votes.length) return '';
-    const items = votes.map((v) => {
-      const remarks = (v.comment || '')
-        .split(/;\s+|\.\s+/)
-        .map((r) => r.trim().replace(/\.$/, ''))
-        .map((r) => r.charAt(0).toUpperCase() + r.slice(1))
-        .filter(Boolean);
-      return (
-        `<div class="vote"><b class="${v.score > 0 ? 'pos' : v.score < 0 ? 'neg' : ''}">${v.score > 0 ? '+' : ''}${v.score}</b>` +
-        `<div><span class="voter">${esc(v.voter)}</span>` +
-        (remarks.length
-          ? `<ul>${remarks.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>`
-          : '') +
-        `</div></div>`
-      );
-    });
-    return `<div class="votes">${items.join('')}</div>`;
+  /* A comment split into one remark per item (remarks are separated by
+   * "; " or ". "). */
+  function remarksOf(comment) {
+    return (comment || '')
+      .split(/;\s+|\.\s+/)
+      .map((r) => r.trim().replace(/\.$/, ''))
+      .map((r) => r.charAt(0).toUpperCase() + r.slice(1))
+      .filter(Boolean);
+  }
+
+  /* A remark 'Resolves "<remark>"' marks an inherited remark as dealt with,
+   * on this option and the options refined from it. Returns the remark's
+   * key, or null. */
+  const resolvedKey = (r) => {
+    const m = /^resolves\s+"(.+)"$/i.exec(r);
+    return m ? m[1].toLowerCase() : null;
+  };
+
+  /* Each voter's latest vote and the comments with their remarks, then the
+   * remarks inherited from commented ancestors (nearest first, scores not
+   * inherited). A remark already shown higher up is not shown again; a
+   * resolved one is struck out, naming the option that resolved it. */
+  function votesHtml(id, votes, notes, ancestors = []) {
+    const seen = new Set();
+    const resolved = new Map();
+    const resolveFrom = (id, list) => {
+      for (const v of list)
+        for (const r of remarksOf(v.comment)) {
+          const k = resolvedKey(r);
+          if (k && !resolved.has(k)) resolved.set(k, id);
+        }
+    };
+    const fresh = (comment) =>
+      remarksOf(comment).filter((r) => {
+        const k = r.toLowerCase();
+        if (resolvedKey(r) || seen.has(k)) return false;
+        seen.add(k);
+        return true;
+      });
+    const sign = (n) => (n > 0 ? 'pos' : n < 0 ? 'neg' : '');
+    const item = (r) => {
+      const by = resolved.get(r.toLowerCase());
+      return by
+        ? `<li class="resolved"><s>${esc(r)}</s> <small>resolved in ${esc(by)}</small></li>`
+        : `<li>${esc(r)}</li>`;
+    };
+    const list = (remarks) =>
+      remarks.length ? `<ul>${remarks.map(item).join('')}</ul>` : '';
+    const score = (v) =>
+      v.score == null ? '' : `${v.score > 0 ? '+' : ''}${v.score}`;
+    const row = (head, v, remarks, after = '') =>
+      `<div class="vote">${head}<div><span class="voter">${esc(v.voter)}</span>${after}${list(remarks)}</div></div>`;
+
+    resolveFrom(id, notes);
+    resolveFrom(id, votes);
+    const own = [];
+    for (const v of [...votes, ...notes]) {
+      const remarks = fresh(v.comment);
+      if (v.score != null || remarks.length)
+        own.push(
+          row(
+            `<b class="${sign(v.score)}">${v.score == null ? '·' : score(v)}</b>`,
+            v,
+            remarks,
+          ),
+        );
+    }
+    const from = [];
+    for (const a of ancestors) {
+      for (const v of [...a.votes, ...a.notes]) {
+        const remarks = fresh(v.comment);
+        if (!remarks.length) continue;
+        from.push(
+          row(
+            `<b class="mono">${esc(a.id)}</b>`,
+            v,
+            remarks,
+            v.score == null
+              ? ''
+              : ` <small class="${sign(v.score)}">(${score(v)})</small>`,
+          ),
+        );
+      }
+      // A resolution on this ancestor applies to the ones further up.
+      resolveFrom(a.id, a.notes);
+      resolveFrom(a.id, a.votes);
+    }
+    if (!own.length && !from.length) return '';
+    return (
+      `<div class="votes">${own.join('')}` +
+      (from.length
+        ? `<div class="inherited"><div class="inherited-title">From earlier versions</div>${from.join('')}</div>`
+        : '') +
+      `</div>`
+    );
   }
 
   function renderSummary(opts, byOpt) {
