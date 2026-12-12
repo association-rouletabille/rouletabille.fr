@@ -455,6 +455,13 @@ and base layouts on patterns found in real logos (T2).
   letter height instead of 12%), still at a third of the height.
 - **B94**: B93 with ULE eased off the wheel, which still overlaps the U, by
   4% of its diameter instead of 8%.
+- **B95**: B94 with the R in front of the wheel, moved slightly right (it
+  covers 14% of the wheel's diameter instead of 6%), with a thin paper cut
+  around it. Its counter is filled with paper, so the unicycle never shows
+  through the R: the counter is found by drawing the R on a canvas and
+  flood-filling from the outside, and a paper rectangle on its bounds goes
+  under the R (in a heavy letter the rectangle's corners fall inside the
+  ink).
 - **Results**: B70-B73 +2 (heavy square line 2, a quarter or a third of the
   height, starting just right of the wheel). B74-B77 -1: the T aligned with
   the R is visually less interesting than the T tucked against the wheel.
