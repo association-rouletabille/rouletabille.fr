@@ -347,4 +347,12 @@ window.RTB_VOTES = [
     score: null,
     comment: 'Resolves "The TA shade isn\'t really working"',
   },
+  {
+    date: '2026-12-12',
+    voter: 'Em',
+    option: 'B87',
+    score: 2,
+    comment:
+      "Either change the simplified version's typeface to match the main logo's, or do the opposite and try the narrow typeface on R ULE",
+  },
 ];

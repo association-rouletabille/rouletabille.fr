@@ -964,4 +964,153 @@
     main: smallCapsTwoLines(),
     mark: mark(),
   });
+
+  /* B85: B04 with the real unicycle as the O of ROULE (no Eiffel Tower).
+   * ROULE in Montserrat Black; the wheel takes the place of the O, sized
+   * to the letter height, and slightly overlaps the U, so the saddle, at
+   * the unicycle's native lean, hangs just over the top of the U. TA BILLE
+   * goes underneath in a smaller size, spaced to span ROULE end to end.
+   * rOverlap: the wheel overlaps the bowl of the R by this share of its
+   * diameter (by default the wheel sits where the O would be).
+   * saddleGap: the letters grow against the unicycle until the bottom of
+   * the saddle is this share of the letter height above the U, as the
+   * saddle clears the R in M44 (by default the wheel is the size of an O). */
+  function wheelO({ ratio = 0.5, rOverlap = null, saddleGap = null } = {}) {
+    const logo = { vb: [200, 100] };
+    logo.draw = (D) => {
+      const font = 'montserrat';
+      const weight = 900;
+      const Hc = 60;
+      const size = Hc / D.measure('R', font, weight).asc;
+      const m = (ch) => D.measure(ch, font, weight);
+      const t = { size, font, weight, anchor: 'start' };
+      // R, then the wheel in place of the O: by default a little bigger
+      // than the letters, as a round O overshoots them.
+      const R = m('R');
+      const O = m('O');
+      let s = D.text(0, 0, 'R', t);
+      const inkL = R.left * size;
+      const pen = R.adv * size;
+      // The unicycle's box starts at the wheel's left and ends at its bottom
+      // (hub 400.5, 717.4, radius 349.1 in the svg).
+      const U = window.RTB_ASSETS.uni.box;
+      const uBase = 0.015 * Hc;
+      // The saddle's bottom is at 0.77 of the unicycle's height.
+      const uh =
+        saddleGap === null
+          ? (1.03 * Hc * (U[3] - U[1])) / (2 * 349.1)
+          : (Hc * (1 + saddleGap) + uBase) / 0.77;
+      const d = (uh * 2 * 349.1) / (U[3] - U[1]);
+      const uw = ((U[2] - U[0]) * uh) / (U[3] - U[1]);
+      const wx =
+        rOverlap === null
+          ? pen + (O.left + O.ink / 2) * size - d / 2
+          : (R.left + R.ink) * size - rOverlap * d; // wheel left
+      const uni = D.uniF({
+        x: wx,
+        y: uBase,
+        h: uh,
+        anchor: 'bl',
+        outline: 0.03 * Hc,
+      });
+      // U starts inside the wheel by 8% of its diameter, then L and E.
+      const Um = m('U');
+      let x = wx + d - 0.08 * d - Um.left * size;
+      let inkR = 0;
+      for (const ch of 'ULE') {
+        const c = m(ch);
+        s += D.text(x, 0, ch, t);
+        inkR = x + (c.left + c.ink) * size;
+        x += c.adv * size;
+      }
+      // TA BILLE: smaller, under ROULE, ends aligned with R and E.
+      const h2 = ratio * Hc;
+      const size2 = h2 / m('T').asc;
+      const y2 = 0.22 * Hc + h2;
+      const chars = [...'TA BILLE'];
+      const ms = chars.map(m);
+      const advs = ms.slice(0, -1).reduce((a, c) => a + c.adv, 0);
+      const last = ms[ms.length - 1];
+      const span = (advs + last.left + last.ink - ms[0].left) * size2;
+      const ls = (inkR - inkL - span) / (chars.length - 1);
+      let x2 = inkL - ms[0].left * size2;
+      chars.forEach((ch, i) => {
+        s += D.text(x2, y2, ch, { ...t, size: size2 });
+        x2 += ms[i].adv * size2 + ls;
+      });
+      return frame(
+        logo,
+        s + uni,
+        Math.min(inkL, wx),
+        Math.max(inkR, wx + uw),
+        uBase - uh,
+        y2,
+        0.06 * Hc,
+      );
+    };
+    return logo;
+  }
+  def({
+    id: 'B85',
+    parent: 'B04',
+    change: 'the real unicycle as the O, no Eiffel Tower, TA BILLE smaller',
+    title: 'The unicycle is the O, TA BILLE smaller underneath',
+    idea: "B04 with the real unicycle: its wheel is the O of ROULE (Montserrat Black), slightly overlapping the U, so the saddle hangs just over the top of the U. No Eiffel Tower. TA BILLE at half the height underneath, spaced so it runs from the R's left edge to the final E's right edge. Simplified: M44.",
+    tags: {
+      pattern: 'P8',
+      shape: 'landscape',
+      type: 'geometric',
+      weight: 'black',
+      text: ['stacked', 'line-2-small', 'ends-aligned'],
+      unicycle: 'in-letter',
+      skyline: 'none',
+      letter: 'wheel-O',
+      'line-2': '50%',
+      tones: 1,
+    },
+    main: wheelO(),
+    mark: mark(),
+  });
+  def({
+    id: 'B86',
+    parent: 'B85',
+    change: 'R against the wheel, TA BILLE at two thirds of its size',
+    title: 'The unicycle is the O, R against the wheel, TA BILLE at a third',
+    idea: "B85 with the R brought against the unicycle, the wheel slightly overlapping the bowl of the R (by 6% of its diameter), and TA BILLE smaller: two thirds of B85's, a third of ROULE's height, still running from the left of the R to the right of the final E. Simplified: M44.",
+    tags: {
+      pattern: 'P8',
+      shape: 'landscape',
+      type: 'geometric',
+      weight: 'black',
+      text: ['stacked', 'line-2-small', 'ends-aligned'],
+      unicycle: ['in-letter', 'overlaps-r'],
+      skyline: 'none',
+      letter: 'wheel-O',
+      'line-2': '33%',
+      tones: 1,
+    },
+    main: wheelO({ ratio: 1 / 3, rOverlap: 0.06 }),
+    mark: mark(),
+  });
+  def({
+    id: 'B87',
+    parent: 'B86',
+    change: 'R closer still, letters taller against the unicycle',
+    title: 'The unicycle is the O, letters up to the saddle',
+    idea: 'B86 with the R closer still (the wheel overlaps its bowl by 12% of its diameter) and ROULE taller against the unicycle, about 8% taller than the wheel, so the bottom of the saddle sits just above the U (5% of the letter height), as the saddle clears the R in M44. TA BILLE at a third of the letter height, ends aligned. Simplified: M44.',
+    tags: {
+      pattern: 'P8',
+      shape: 'landscape',
+      type: 'geometric',
+      weight: 'black',
+      text: ['stacked', 'line-2-small', 'ends-aligned'],
+      unicycle: ['in-letter', 'overlaps-r'],
+      skyline: 'none',
+      letter: 'wheel-O',
+      'line-2': '33%',
+      tones: 1,
+    },
+    main: wheelO({ ratio: 1 / 3, rOverlap: 0.12, saddleGap: 0.05 }),
+    mark: mark(),
+  });
 })();

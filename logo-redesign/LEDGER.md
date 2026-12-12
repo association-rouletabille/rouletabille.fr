@@ -425,6 +425,19 @@ and base layouts on patterns found in real logos (T2).
   heights, goes on a second line just under the unicycle (a gap of 10% of
   the letter height under the wheel), spanning under the unicycle and
   Roule, its final E under the final E of Roule.
+- **B85**: back to B04 (round 1), with the real unicycle and no Eiffel
+  Tower. The wheel is the O of ROULE (Montserrat Black), a touch taller
+  than the letters, and overlaps the U by 8% of its diameter; at its native
+  lean, the saddle then hangs just over the top of the U. TA BILLE is
+  underneath at half the height, spaced to run from the left of the R to
+  the right of the final E. Simplified: M44 for now.
+- **B86**: B85 with the R brought against the unicycle, the wheel
+  overlapping the bowl of the R by 6% of its diameter, and TA BILLE at two
+  thirds of its B85 size (a third of the letter height), ends still aligned.
+- **B87**: B86 with the R closer still (the wheel overlaps its bowl by 12%
+  of its diameter) and ROULE about 8% taller against the unicycle, so the
+  bottom of the saddle sits 5% of the letter height above the U, as it
+  clears the R in M44.
 - **Results**: B70-B73 +2 (heavy square line 2, a quarter or a third of the
   height, starting just right of the wheel). B74-B77 -1: the T aligned with
   the R is visually less interesting than the T tucked against the wheel.
@@ -445,6 +458,10 @@ and base layouts on patterns found in real logos (T2).
   Comment on all voted B options: on protected variants the mask should be
   squarer and blocky on line 1 too (no hole between L and E, none inside
   the final E), and thinner around the unicycle.
+  B82-B84 comment: the small caps resolve the grey TA; B84's two lines
+  also resolve the width.
+  B87 +2: the simplified version should match the main logo's typeface,
+  either a Montserrat mark, or the narrow typeface tried on R ULE.
 
 ## What works / what doesn't
 
