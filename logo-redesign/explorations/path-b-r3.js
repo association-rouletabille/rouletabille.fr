@@ -965,6 +965,68 @@
     mark: mark(),
   });
 
+  /* The bounding box of a letter's counters (its enclosed holes), in em
+   * units from the text origin (x right, y down from the baseline), or null.
+   * Found by drawing the letter on a canvas and flood-filling from the
+   * outside: what stays unreached and blank is a counter. In a heavy letter
+   * the box's corners fall inside the letter's ink, so a paper rectangle
+   * on that box, drawn under the letter, makes the holes opaque. */
+  const COUNTERS = new Map();
+  function counterBox(ch, font, weight) {
+    const key = `${ch}|${font}|${weight}`;
+    if (COUNTERS.has(key)) return COUNTERS.get(key);
+    const em = 400;
+    const W = 2 * em;
+    const c = document.createElement('canvas');
+    c.width = W;
+    c.height = W;
+    const g = c.getContext('2d', { willReadFrequently: true });
+    g.font = `${weight} ${em}px ${RTB.FONTS[font] || font}`;
+    const ox = em / 2;
+    const oy = 1.5 * em;
+    g.fillText(ch, ox, oy);
+    const a = g.getImageData(0, 0, W, W).data;
+    const ink = (i) => a[4 * i + 3] >= 128;
+    const out = new Uint8Array(W * W);
+    const stack = [0];
+    out[0] = 1;
+    while (stack.length) {
+      const i = stack.pop();
+      const x = i % W;
+      for (const j of [
+        x > 0 ? i - 1 : -1,
+        x < W - 1 ? i + 1 : -1,
+        i - W,
+        i + W,
+      ]) {
+        if (j < 0 || j >= W * W || out[j] || ink(j)) continue;
+        out[j] = 1;
+        stack.push(j);
+      }
+    }
+    let box = null;
+    for (let i = 0; i < W * W; i++) {
+      if (out[i] || ink(i)) continue;
+      const x = i % W;
+      const y = (i - x) / W;
+      if (!box) box = [x, y, x, y];
+      else {
+        box[0] = Math.min(box[0], x);
+        box[1] = Math.min(box[1], y);
+        box[2] = Math.max(box[2], x);
+        box[3] = Math.max(box[3], y);
+      }
+    }
+    const res = box && [
+      (box[0] - 1 - ox) / em,
+      (box[1] - 1 - oy) / em,
+      (box[2] + 2 - ox) / em,
+      (box[3] + 2 - oy) / em,
+    ];
+    COUNTERS.set(key, res);
+    return res;
+  }
+
   /* B85: B04 with the real unicycle as the O of ROULE (no Eiffel Tower).
    * ROULE in Montserrat Black; the wheel takes the place of the O, sized
    * to the letter height, and slightly overlaps the U, so the saddle, at
@@ -978,11 +1040,14 @@
    * line1: { font, weight } for R ULE (by default Montserrat Black, as TA
    * BILLE). gap2: the gap between the lines, a share of the letter height.
    * uOverlap: how far the U starts inside the wheel, a share of its
-   * diameter. */
+   * diameter. rFront: the R is drawn over the wheel, with a paper cut
+   * around it and its counter filled with paper, so the unicycle never
+   * shows through it. */
   function wheelO({
     ratio = 0.5,
     gap2 = 0.22,
     uOverlap = 0.08,
+    rFront = false,
     rOverlap = null,
     saddleGap = null,
     line1 = null,
@@ -1000,7 +1065,8 @@
       // than the letters, as a round O overshoots them.
       const R = m('R');
       const O = m('O');
-      let s = D.text(0, 0, 'R', t);
+      const rSvg = D.text(0, 0, 'R', t);
+      let s = rFront ? '' : rSvg;
       const inkL = R.left * size;
       const pen = R.adv * size;
       // The unicycle's box starts at the wheel's left and ends at its bottom
@@ -1051,9 +1117,31 @@
         s += D.text(x2, y2, ch, { size: size2, font, weight, anchor: 'start' });
         x2 += ms[i].adv * size2 + ls;
       });
+      // The R in front: paper over its counter, a paper cut, then the ink.
+      function front() {
+        const cb = counterBox('R', f1.font, f1.weight);
+        const cut = 0.03 * Hc;
+        return (
+          (cb
+            ? D.rect(
+                cb[0] * size,
+                cb[1] * size,
+                (cb[2] - cb[0]) * size,
+                (cb[3] - cb[1]) * size,
+                'p',
+              )
+            : '') +
+          D.text(0, 0, 'R', {
+            ...t,
+            cls: 'ps',
+            extra: `stroke-width="${2 * cut}" stroke-linejoin="round"`,
+          }) +
+          rSvg
+        );
+      }
       return frame(
         logo,
-        s + uni,
+        s + uni + (rFront ? front() : ''),
         Math.min(inkL, wx),
         Math.max(inkR, wx + uw),
         uBase - uh,
@@ -1284,6 +1372,35 @@
       gap2: 0.08,
       rOverlap: 0.06,
       uOverlap: 0.04,
+      saddleGap: 0.05,
+      line1: { font: 'bigshoulders', weight: 900 },
+    }),
+    mark: mark(),
+  });
+  def({
+    id: 'B95',
+    parent: 'B94',
+    change: 'the R in front of the wheel, moved slightly right',
+    title: 'The unicycle is the O, the R in front of the wheel',
+    idea: "B94 with the R in front of the wheel instead of behind it, moved slightly right (it now covers 14% of the wheel's diameter instead of 6%). A thin paper cut separates the R from the wheel, and the R's counter is filled with paper, so the unicycle never shows through the R. Simplified: M44.",
+    tags: {
+      pattern: 'P8',
+      shape: 'landscape',
+      type: ['condensed', 'geometric'],
+      weight: 'black',
+      text: ['stacked', 'line-2-small', 'ends-aligned'],
+      unicycle: ['in-letter', 'behind-r'],
+      skyline: 'none',
+      letter: 'wheel-O',
+      'line-2': '33%',
+      tones: 1,
+    },
+    main: wheelO({
+      ratio: 1 / 3,
+      gap2: 0.08,
+      rOverlap: 0.14,
+      uOverlap: 0.04,
+      rFront: true,
       saddleGap: 0.05,
       line1: { font: 'bigshoulders', weight: 900 },
     }),
