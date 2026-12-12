@@ -358,4 +358,21 @@ window.RTB_VOTES = [
   { date: '2026-12-12', voter: 'Em', option: 'B88', score: 2, comment: '' },
   { date: '2026-12-12', voter: 'Em', option: 'B94', score: 2, comment: '' },
   { date: '2026-12-12', voter: 'Em', option: 'B94', score: 5, comment: '' },
+  { date: '2026-12-12', voter: 'Em', option: 'B96', score: 5, comment: '' },
+  {
+    date: '2026-12-12',
+    voter: 'Em',
+    option: 'B73',
+    score: 2,
+    comment:
+      'Try other typefaces for line 2; on protected variants use a squarer, blocky mask with no holes between T and A, nor between B, I, L, L and E. On protected variants use a squarer, blocky mask: no hole between L and E or inside the final E on line 1, and a thinner mask around the unicycle',
+  },
+  {
+    date: '2026-12-12',
+    voter: 'Em',
+    option: 'B78',
+    score: 2,
+    comment: 'Move the R to the right to show a little more of its left leg',
+  },
+  { date: '2026-12-12', voter: 'Em', option: 'B94', score: 2, comment: '' },
 ];
