@@ -1,6 +1,7 @@
 /* Votes shown on the pages. Mirror of votes.md (the record): every vote
  * recorded there is added here too, in the same order.
- * { date: 'YYYY-MM-DD', voter: 'Name', option: 'A01', score: 2, comment: '' } */
+ * { date: 'YYYY-MM-DD', voter: 'Name', option: 'A01', score: 2, comment: '' }
+ * A comment without a vote has score: null. */
 window.RTB_VOTES = [
   { date: '2026-12-11', voter: 'Em', option: 'B70', score: 2, comment: '' },
   { date: '2026-12-11', voter: 'Em', option: 'B71', score: 2, comment: '' },
@@ -273,5 +274,77 @@ window.RTB_VOTES = [
     score: 2,
     comment:
       'On protected variants use a blockier mask: no holes between R, T and B, no cutout on the right of the B (a straight line from its top curve to its bottom curve); use a thinner mask around the unicycle. I like how the bowl of the R is taller than half the letter height. Move the R to the right to show a little more of its left leg',
+  },
+  {
+    date: '2026-12-12',
+    voter: 'Em',
+    option: 'B54',
+    score: 1,
+    comment:
+      "The TA border isn't really working (maybe too thick?) and doesn't render well at small sizes",
+  },
+  {
+    date: '2026-12-12',
+    voter: 'Em',
+    option: 'B74',
+    score: -1,
+    comment: 'T aligned with R is visually less interesting than B70-B73',
+  },
+  {
+    date: '2026-12-12',
+    voter: 'Em',
+    option: 'B75',
+    score: -1,
+    comment: 'T aligned with R is visually less interesting than B70-B73',
+  },
+  {
+    date: '2026-12-12',
+    voter: 'Em',
+    option: 'B76',
+    score: -1,
+    comment: 'T aligned with R is visually less interesting than B70-B73',
+  },
+  {
+    date: '2026-12-12',
+    voter: 'Em',
+    option: 'B77',
+    score: -1,
+    comment: 'T aligned with R is visually less interesting than B70-B73',
+  },
+  {
+    date: '2026-12-12',
+    voter: 'Em',
+    option: 'B78',
+    score: 5,
+    comment: 'Move the R to the right to show a little more of its left leg',
+  },
+  {
+    date: '2026-12-12',
+    voter: 'Em',
+    option: 'M46',
+    score: 2,
+    comment: 'Move the R to the right to show a little more of its left leg',
+  },
+  {
+    date: '2026-12-12',
+    voter: 'Em',
+    option: 'B84',
+    score: null,
+    comment:
+      'Resolves "A bit wide for a logo"; resolves "The TA shade isn\'t really working"',
+  },
+  {
+    date: '2026-12-12',
+    voter: 'Em',
+    option: 'B82',
+    score: null,
+    comment: 'Resolves "The TA shade isn\'t really working"',
+  },
+  {
+    date: '2026-12-12',
+    voter: 'Em',
+    option: 'B83',
+    score: null,
+    comment: 'Resolves "The TA shade isn\'t really working"',
   },
 ];
