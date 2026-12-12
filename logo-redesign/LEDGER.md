@@ -438,6 +438,23 @@ and base layouts on patterns found in real logos (T2).
   of its diameter) and ROULE about 8% taller against the unicycle, so the
   bottom of the saddle sits 5% of the letter height above the U, as it
   clears the R in M44.
+- **B88**: B87 with TA BILLE back to its B85 size, half the letter height.
+- **B89**: B87 with R ULE in Big Shoulders Display Black, the narrow face
+  of M44, so the main logo matches the simplified version. The wheel still
+  nibbles the R and the U and the saddle still clears the U by 5%; TA BILLE
+  stays in Montserrat Black at a third of the height, ends aligned with
+  ROULE.
+- **B90**: B89 with the wheel eased off the R (overlapping its bowl by 6%
+  of its diameter instead of 12%), unchanged against the U, and TA BILLE
+  closer to ROULE (a gap of 12% of the letter height instead of 22%), still
+  at a third of the height as in B87.
+- **B91-B92**: B90 with TA BILLE closer still (half the gap: 6% of the
+  letter height) and smaller: a third smaller (B91, 22% of ROULE's height)
+  or a quarter smaller (B92, 25%).
+- **B93**: B90 with TA BILLE a third closer to ROULE (a gap of 8% of the
+  letter height instead of 12%), still at a third of the height.
+- **B94**: B93 with ULE eased off the wheel, which still overlaps the U, by
+  4% of its diameter instead of 8%.
 - **Results**: B70-B73 +2 (heavy square line 2, a quarter or a third of the
   height, starting just right of the wheel). B74-B77 -1: the T aligned with
   the R is visually less interesting than the T tucked against the wheel.
@@ -462,6 +479,9 @@ and base layouts on patterns found in real logos (T2).
   also resolve the width.
   B87 +2: the simplified version should match the main logo's typeface,
   either a Montserrat mark, or the narrow typeface tried on R ULE.
+  B88 +2: TA BILLE at half the height works as well as B87's third.
+  B94 +2, raised to +5: R ULE in Big Shoulders against the unicycle-O, the wheel easing
+  off the R and U, TA BILLE at a third close underneath.
 
 ## What works / what doesn't
 

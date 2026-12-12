@@ -355,4 +355,7 @@ window.RTB_VOTES = [
     comment:
       "Either change the simplified version's typeface to match the main logo's, or do the opposite and try the narrow typeface on R ULE",
   },
+  { date: '2026-12-12', voter: 'Em', option: 'B88', score: 2, comment: '' },
+  { date: '2026-12-12', voter: 'Em', option: 'B94', score: 2, comment: '' },
+  { date: '2026-12-12', voter: 'Em', option: 'B94', score: 5, comment: '' },
 ];

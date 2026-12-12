@@ -974,16 +974,28 @@
    * diameter (by default the wheel sits where the O would be).
    * saddleGap: the letters grow against the unicycle until the bottom of
    * the saddle is this share of the letter height above the U, as the
-   * saddle clears the R in M44 (by default the wheel is the size of an O). */
-  function wheelO({ ratio = 0.5, rOverlap = null, saddleGap = null } = {}) {
+   * saddle clears the R in M44 (by default the wheel is the size of an O).
+   * line1: { font, weight } for R ULE (by default Montserrat Black, as TA
+   * BILLE). gap2: the gap between the lines, a share of the letter height.
+   * uOverlap: how far the U starts inside the wheel, a share of its
+   * diameter. */
+  function wheelO({
+    ratio = 0.5,
+    gap2 = 0.22,
+    uOverlap = 0.08,
+    rOverlap = null,
+    saddleGap = null,
+    line1 = null,
+  } = {}) {
     const logo = { vb: [200, 100] };
     logo.draw = (D) => {
       const font = 'montserrat';
       const weight = 900;
       const Hc = 60;
-      const size = Hc / D.measure('R', font, weight).asc;
-      const m = (ch) => D.measure(ch, font, weight);
-      const t = { size, font, weight, anchor: 'start' };
+      const f1 = line1 || { font, weight };
+      const size = Hc / D.measure('R', f1.font, f1.weight).asc;
+      const m = (ch) => D.measure(ch, f1.font, f1.weight);
+      const t = { size, font: f1.font, weight: f1.weight, anchor: 'start' };
       // R, then the wheel in place of the O: by default a little bigger
       // than the letters, as a round O overshoots them.
       const R = m('R');
@@ -1013,9 +1025,9 @@
         anchor: 'bl',
         outline: 0.03 * Hc,
       });
-      // U starts inside the wheel by 8% of its diameter, then L and E.
+      // U starts inside the wheel by uOverlap of its diameter, then L and E.
       const Um = m('U');
-      let x = wx + d - 0.08 * d - Um.left * size;
+      let x = wx + d - uOverlap * d - Um.left * size;
       let inkR = 0;
       for (const ch of 'ULE') {
         const c = m(ch);
@@ -1025,17 +1037,18 @@
       }
       // TA BILLE: smaller, under ROULE, ends aligned with R and E.
       const h2 = ratio * Hc;
-      const size2 = h2 / m('T').asc;
-      const y2 = 0.22 * Hc + h2;
+      const m2 = (ch) => D.measure(ch, font, weight);
+      const size2 = h2 / m2('T').asc;
+      const y2 = gap2 * Hc + h2;
       const chars = [...'TA BILLE'];
-      const ms = chars.map(m);
+      const ms = chars.map(m2);
       const advs = ms.slice(0, -1).reduce((a, c) => a + c.adv, 0);
       const last = ms[ms.length - 1];
       const span = (advs + last.left + last.ink - ms[0].left) * size2;
       const ls = (inkR - inkL - span) / (chars.length - 1);
       let x2 = inkL - ms[0].left * size2;
       chars.forEach((ch, i) => {
-        s += D.text(x2, y2, ch, { ...t, size: size2 });
+        s += D.text(x2, y2, ch, { size: size2, font, weight, anchor: 'start' });
         x2 += ms[i].adv * size2 + ls;
       });
       return frame(
@@ -1111,6 +1124,169 @@
       tones: 1,
     },
     main: wheelO({ ratio: 1 / 3, rOverlap: 0.12, saddleGap: 0.05 }),
+    mark: mark(),
+  });
+  def({
+    id: 'B88',
+    parent: 'B87',
+    change: 'TA BILLE back to its B85 size',
+    title: 'The unicycle is the O, letters up to the saddle, TA BILLE at half',
+    idea: 'B87 with TA BILLE back to its B85 size, half the letter height, ends still aligned with the R and the final E. Simplified: M44.',
+    tags: {
+      pattern: 'P8',
+      shape: 'landscape',
+      type: 'geometric',
+      weight: 'black',
+      text: ['stacked', 'line-2-small', 'ends-aligned'],
+      unicycle: ['in-letter', 'overlaps-r'],
+      skyline: 'none',
+      letter: 'wheel-O',
+      'line-2': '50%',
+      tones: 1,
+    },
+    main: wheelO({ ratio: 0.5, rOverlap: 0.12, saddleGap: 0.05 }),
+    mark: mark(),
+  });
+  def({
+    id: 'B89',
+    parent: 'B87',
+    change: 'R ULE in Big Shoulders Display Black',
+    title: 'The unicycle is the O, R ULE in Big Shoulders',
+    idea: 'B87 with R ULE in Big Shoulders Display Black, the narrow face of M44, so the main logo matches the simplified version. The wheel still nibbles the bowl of the R and the left of the U, the saddle just above the U; TA BILLE stays in Montserrat Black at a third of the height, running from the left of the R to the right of the final E. Simplified: M44.',
+    tags: {
+      pattern: 'P8',
+      shape: 'landscape',
+      type: ['condensed', 'geometric'],
+      weight: 'black',
+      text: ['stacked', 'line-2-small', 'ends-aligned'],
+      unicycle: ['in-letter', 'overlaps-r'],
+      skyline: 'none',
+      letter: 'wheel-O',
+      'line-2': '33%',
+      tones: 1,
+    },
+    main: wheelO({
+      ratio: 1 / 3,
+      rOverlap: 0.12,
+      saddleGap: 0.05,
+      line1: { font: 'bigshoulders', weight: 900 },
+    }),
+    mark: mark(),
+  });
+  def({
+    id: 'B90',
+    parent: 'B89',
+    change: 'wheel eases off the R, TA BILLE closer to ROULE',
+    title: 'The unicycle is the O, R ULE in Big Shoulders, lines closer',
+    idea: 'B89 with the wheel eased off the R (it overlaps the bowl by 6% of its diameter instead of 12%) and still nibbling the U as before, and TA BILLE moved up closer to ROULE (a gap of 12% of the letter height instead of 22%). TA BILLE stays at a third of the height, as in B87. Simplified: M44.',
+    tags: {
+      pattern: 'P8',
+      shape: 'landscape',
+      type: ['condensed', 'geometric'],
+      weight: 'black',
+      text: ['stacked', 'line-2-small', 'ends-aligned'],
+      unicycle: ['in-letter', 'overlaps-r'],
+      skyline: 'none',
+      letter: 'wheel-O',
+      'line-2': '33%',
+      tones: 1,
+    },
+    main: wheelO({
+      ratio: 1 / 3,
+      gap2: 0.12,
+      rOverlap: 0.06,
+      saddleGap: 0.05,
+      line1: { font: 'bigshoulders', weight: 900 },
+    }),
+    mark: mark(),
+  });
+  /* B91-B92: B90 with TA BILLE closer still (half the gap) and smaller. */
+  for (const [id, ratio, smaller, share] of [
+    ['B91', 2 / 9, 'a third', '22%'],
+    ['B92', 1 / 4, 'a quarter', '25%'],
+  ]) {
+    def({
+      id,
+      parent: 'B90',
+      change: `TA BILLE ${smaller} smaller, half the gap`,
+      title: `The unicycle is the O, R ULE in Big Shoulders, TA BILLE ${smaller} smaller`,
+      idea: `B90 with TA BILLE closer to ROULE (half the gap: 6% of the letter height) and ${smaller} smaller (${share} of ROULE's height instead of a third), ends still aligned with the R and the final E. Simplified: M44.`,
+      tags: {
+        pattern: 'P8',
+        shape: 'landscape',
+        type: ['condensed', 'geometric'],
+        weight: 'black',
+        text: ['stacked', 'line-2-small', 'ends-aligned'],
+        unicycle: ['in-letter', 'overlaps-r'],
+        skyline: 'none',
+        letter: 'wheel-O',
+        'line-2': share,
+        tones: 1,
+      },
+      main: wheelO({
+        ratio,
+        gap2: 0.06,
+        rOverlap: 0.06,
+        saddleGap: 0.05,
+        line1: { font: 'bigshoulders', weight: 900 },
+      }),
+      mark: mark(),
+    });
+  }
+  def({
+    id: 'B93',
+    parent: 'B90',
+    change: 'TA BILLE a third closer to ROULE',
+    title:
+      'The unicycle is the O, R ULE in Big Shoulders, TA BILLE a third closer',
+    idea: 'B90 with TA BILLE a third closer to ROULE (a gap of 8% of the letter height instead of 12%), still at a third of the height, ends aligned with the R and the final E. Simplified: M44.',
+    tags: {
+      pattern: 'P8',
+      shape: 'landscape',
+      type: ['condensed', 'geometric'],
+      weight: 'black',
+      text: ['stacked', 'line-2-small', 'ends-aligned'],
+      unicycle: ['in-letter', 'overlaps-r'],
+      skyline: 'none',
+      letter: 'wheel-O',
+      'line-2': '33%',
+      tones: 1,
+    },
+    main: wheelO({
+      ratio: 1 / 3,
+      gap2: 0.08,
+      rOverlap: 0.06,
+      saddleGap: 0.05,
+      line1: { font: 'bigshoulders', weight: 900 },
+    }),
+    mark: mark(),
+  });
+  def({
+    id: 'B94',
+    parent: 'B93',
+    change: 'ULE eased off the wheel',
+    title: 'The unicycle is the O, R ULE in Big Shoulders, ULE eased off',
+    idea: 'B93 with ULE moved slightly away from the wheel: the wheel still overlaps the U, by 4% of its diameter instead of 8%. TA BILLE stretches to stay aligned with the R and the final E. Simplified: M44.',
+    tags: {
+      pattern: 'P8',
+      shape: 'landscape',
+      type: ['condensed', 'geometric'],
+      weight: 'black',
+      text: ['stacked', 'line-2-small', 'ends-aligned'],
+      unicycle: ['in-letter', 'overlaps-r'],
+      skyline: 'none',
+      letter: 'wheel-O',
+      'line-2': '33%',
+      tones: 1,
+    },
+    main: wheelO({
+      ratio: 1 / 3,
+      gap2: 0.08,
+      rOverlap: 0.06,
+      uOverlap: 0.04,
+      saddleGap: 0.05,
+      line1: { font: 'bigshoulders', weight: 900 },
+    }),
     mark: mark(),
   });
 })();
