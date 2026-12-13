@@ -115,6 +115,19 @@ svg .ip {
   --ink: #d81b72;
   --paper: #fff;
 }
+.v-blue {
+  /* Caribbean sea. */
+  --ink: #1cb5d8;
+  --paper: #fff;
+}
+.v-yellow {
+  --ink: #fff59d;
+  --paper: #000;
+}
+.v-green {
+  --ink: #b9f6ca;
+  --paper: #000;
+}
 .v-header {
   --ink: rgb(20, 38, 18);
   --paper: rgb(212, 228, 210);
@@ -304,6 +317,12 @@ figcaption {
 .bg-rust {
   background: rgb(172, 58, 20);
 }
+.bg-neon-red {
+  background: #ff1a3c;
+}
+.bg-neon-green {
+  background: #39ff14;
+}
 .bg-busy {
   /* Stand-in for a photo: busy, mixed tones. */
   background:
@@ -484,4 +503,20 @@ svg .halo-i * {
   stroke-width: var(--hw) !important;
   stroke-linejoin: round;
   stroke-linecap: round;
+}
+
+/* Shortlist: one section per option, its latest version on top. */
+.versions {
+  margin: 1.5rem 0 2.5rem;
+}
+.versions .older {
+  margin-top: 0.6rem;
+}
+.versions .older > summary {
+  cursor: pointer;
+  font-size: 0.9rem;
+  color: #555;
+}
+.versions .older .cards {
+  margin-top: 0.6rem;
 }
