@@ -735,6 +735,17 @@
     return list.length ? list.reduce((a, b) => a + b, 0) / list.length : null;
   }
 
+  /* Option identifiers (A12, B07.2, M44) become links to their card, on
+   * their own page: path-a.html, path-b.html or simplified.html. */
+  const PAGES = { A: 'path-a.html', B: 'path-b.html', M: 'simplified.html' };
+  const optHref = (id) =>
+    `${PAGES[id[0].toUpperCase()]}#opt-${id.toUpperCase()}`;
+  const optLink = (id) =>
+    `<a class="opt-link mono" href="${optHref(id)}">${esc(id)}</a>`;
+  /* Escapes text and turns every option identifier in it into a link. */
+  const linkIds = (text) =>
+    esc(text).replace(/\b([ABM]\d{2,3}(?:\.\d+)?)\b/g, (m, id) => optLink(id));
+
   const fmtScore = (s) => (s === null ? '' : (s > 0 ? '+' : '') + s.toFixed(1));
 
   function tagList(o) {
@@ -810,7 +821,9 @@
       v.option.toUpperCase().startsWith(letter),
     );
     // Scored lines are votes (latest per voter counts); lines without a
-    // score are comments, all kept, and never count in the scores.
+    // score are comments, all kept, and never count in the scores. A line
+    // with retract: true withdraws the voter's vote on the option (its
+    // comment, if any, stays as a comment).
     const group = (list) => {
       const m = new Map();
       for (const v of list) {
@@ -820,7 +833,11 @@
       }
       return m;
     };
-    const byOpt = group(latestVotes(entries.filter((v) => v.score != null)));
+    const byOpt = group(
+      latestVotes(entries.filter((v) => v.score != null || v.retract)).filter(
+        (v) => !v.retract,
+      ),
+    );
     const notesBy = group(entries.filter((v) => v.score == null));
 
     // Hidden definitions: filters and one group per logo.
@@ -854,12 +871,10 @@
       document.body.classList.toggle('compact');
       b.classList.toggle('on', document.body.classList.contains('compact'));
     });
-    bar.querySelector('#goto').addEventListener('change', (e) => {
-      const el = document.getElementById(
-        `opt-${e.target.value.trim().toUpperCase()}`,
-      );
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
+    bar
+      .querySelector('#goto')
+      .addEventListener('change', (e) => showOption(e.target.value.trim()));
+    window.addEventListener('hashchange', () => showOption(hashId()));
 
     // Cards, grouped by round. ?only=A01,A02 limits the page to those.
     const only = params.get('only');
@@ -893,6 +908,19 @@
       box.append(grid);
       main.append(box);
     }
+    // A link to a card (#opt-B07) works once the cards exist.
+    if (hashId()) showOption(hashId());
+  }
+
+  const hashId = () => location.hash.replace(/^#opt-/, '');
+
+  /* Scrolls to an option's card, opening its round if it is folded. */
+  function showOption(id) {
+    const el = id && document.getElementById(`opt-${id.toUpperCase()}`);
+    if (!el) return;
+    const round = el.closest('details');
+    if (round) round.open = true;
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   /* The commented ancestors of an option, nearest first:
@@ -938,12 +966,12 @@
 
     el.innerHTML = `
       <div class="card-head">
-        <span class="card-id">${esc(o.id)}</span>
-        <span class="card-title">${esc(o.title)}</span>
+        <a class="card-id" href="${optHref(o.id)}">${esc(o.id)}</a>
+        <span class="card-title">${linkIds(o.title)}</span>
         <span class="card-score ${score > 0 ? 'pos' : score < 0 ? 'neg' : ''}">${score === null ? '' : fmtScore(score) + ` <small>(${votes.length})</small>`}</span>
       </div>
-      <div class="card-idea">${esc(o.idea)}</div>
-      <div class="card-meta">Round ${o.round}${o.parent ? ` · refines <b class="mono">${esc(o.parent)}</b>` : ''}${o.change ? ` · change: ${esc(o.change)}` : ''}</div>
+      <div class="card-idea">${linkIds(o.idea)}</div>
+      <div class="card-meta">Round ${o.round}${o.parent ? ` · refines <b>${optLink(o.parent)}</b>` : ''}${o.change ? ` · change: ${linkIds(o.change)}` : ''}</div>
       ${votesHtml(o.id, votes, notes, ancestors)}
       <div class="tags">${tags.map((t) => `<span class="tag" data-tag="${esc(t)}">${esc(t)}</span>`).join('')}</div>
       <div class="hero">
@@ -988,8 +1016,8 @@
       .filter(Boolean);
   }
 
-  /* A remark 'Resolves "<remark>"' marks an inherited remark as dealt with,
-   * on this option and the options refined from it. Returns the remark's
+  /* A remark 'Resolves "<remark>"' marks an inherited remark as dealt with:
+   * struck out on this option, hidden on the options refined from it. Returns the remark's
    * key, or null. */
   const resolvedKey = (r) => {
     const m = /^resolves\s+"(.+)"$/i.exec(r);
@@ -998,8 +1026,9 @@
 
   /* Each voter's latest vote and the comments with their remarks, then the
    * remarks inherited from commented ancestors (nearest first, scores not
-   * inherited). A remark already shown higher up is not shown again; a
-   * resolved one is struck out, naming the option that resolved it. */
+   * inherited). A remark already shown higher up is not shown again. A
+   * resolved remark is struck out on the option that resolved it, naming
+   * it, and no longer shown on the options refined from that one. */
   function votesHtml(id, votes, notes, ancestors = []) {
     const seen = new Set();
     const resolved = new Map();
@@ -1014,6 +1043,8 @@
       remarksOf(comment).filter((r) => {
         const k = r.toLowerCase();
         if (resolvedKey(r) || seen.has(k)) return false;
+        // Resolved further up the chain: gone from the refinements.
+        if (resolved.has(k) && resolved.get(k) !== id) return false;
         seen.add(k);
         return true;
       });
@@ -1021,8 +1052,8 @@
     const item = (r) => {
       const by = resolved.get(r.toLowerCase());
       return by
-        ? `<li class="resolved"><s>${esc(r)}</s> <small>resolved in ${esc(by)}</small></li>`
-        : `<li>${esc(r)}</li>`;
+        ? `<li class="resolved"><s>${linkIds(r)}</s> <small>resolved in ${optLink(by)}</small></li>`
+        : `<li>${linkIds(r)}</li>`;
     };
     const list = (remarks) =>
       remarks.length ? `<ul>${remarks.map(item).join('')}</ul>` : '';
@@ -1052,7 +1083,7 @@
         if (!remarks.length) continue;
         from.push(
           row(
-            `<b class="mono">${esc(a.id)}</b>`,
+            `<b>${optLink(a.id)}</b>`,
             v,
             remarks,
             v.score == null
@@ -1087,19 +1118,7 @@
     }
     scored.sort((a, b) => b.avg - a.avg);
     const row = (x) =>
-      `<tr><td class="mono"><a href="#opt-${x.o.id.toUpperCase()}">${esc(x.o.id)}</a></td><td>${esc(x.o.title)}</td><td class="mono ${x.avg > 0 ? 'pos' : 'neg'}">${fmtScore(x.avg)}</td><td>${x.list.length} vote(s)</td></tr>`;
-
-    // Average score per tag value.
-    const tagScores = new Map();
-    for (const x of scored) {
-      for (const t of tagList(x.o)) {
-        if (!tagScores.has(t)) tagScores.set(t, []);
-        tagScores.get(t).push(x.avg);
-      }
-    }
-    const tags = [...tagScores.entries()]
-      .map(([t, l]) => ({ t, avg: avg(l), n: l.length }))
-      .sort((a, b) => b.avg - a.avg);
+      `<tr><td>${optLink(x.o.id)}</td><td>${linkIds(x.o.title)}</td><td class="mono ${x.avg > 0 ? 'pos' : 'neg'}">${fmtScore(x.avg)}</td><td>${x.list.length} vote(s)</td></tr>`;
 
     // Disagreements: at least one positive and one negative latest vote.
     const split = scored.filter(
@@ -1110,13 +1129,6 @@
       <b>${opts.length} options, ${scored.length} voted.</b>
       <h3>Ranking</h3>
       <table>${scored.map(row).join('')}</table>
-      <h3>By tag (average of the options' scores)</h3>
-      <table>${tags
-        .map(
-          (x) =>
-            `<tr><td class="mono">${esc(x.t)}</td><td class="mono ${x.avg > 0 ? 'pos' : 'neg'}">${fmtScore(x.avg)}</td><td>${x.n} option(s)</td></tr>`,
-        )
-        .join('')}</table>
       <h3>Disagreements</h3>
       ${split.length ? `<table>${split.map(row).join('')}</table>` : '<p>None so far.</p>'}`;
   }

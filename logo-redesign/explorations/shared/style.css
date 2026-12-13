@@ -202,6 +202,22 @@ svg .ip {
 .card-title {
   font-weight: 600;
 }
+/* Option identifiers are links to their card. */
+a.card-id {
+  color: inherit;
+  text-decoration: none;
+}
+a.card-id:hover {
+  text-decoration: underline;
+}
+a.opt-link {
+  color: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+}
+a.opt-link:hover {
+  text-decoration-style: solid;
+}
 .card-score {
   margin-left: auto;
   font-family: monospace;

@@ -241,6 +241,24 @@
     mark: mark(),
   });
 
+  /* Sets `text` on the baseline y with its ink running exactly from a to
+   * b: the letter spacing takes up the difference. */
+  function spreadLine(D, text, font, weight, size, a, b, y) {
+    const chars = [...text];
+    const ms = chars.map((ch) => D.measure(ch, font, weight));
+    const advs = ms.slice(0, -1).reduce((t, m) => t + m.adv, 0);
+    const last = ms[ms.length - 1];
+    const span = (advs + last.left + last.ink - ms[0].left) * size;
+    const ls = (b - a - span) / (chars.length - 1);
+    let x = a - ms[0].left * size;
+    let out = '';
+    chars.forEach((ch, i) => {
+      out += D.text(x, y, ch, { size, font, weight, anchor: 'start' });
+      x += ms[i].adv * size + ls;
+    });
+    return out;
+  }
+
   /* B55-B58 (TA BILLE in a smaller Big Shoulders) were replaced by B59-B62.
    * B59-B62: B47 with TA BILLE at half the height in a squarer typeface, set
    * close under ROULE. TA starts where the wheel's outer edge crosses the top
@@ -267,24 +285,17 @@
       // eat 'r': TA starts on the R's left edge instead of at the wheel.
       const a =
         eat === 'r' ? w.inkL : hx + Math.sqrt(rw * rw - dy * dy) - eat * h2;
-      // Natural ink span, then the spacing that stretches it to ROULE's end.
-      const chars = [...'TA BILLE'];
-      const ms = chars.map((ch) => D.measure(ch, font, weight));
-      const advs = ms.slice(0, -1).reduce((t, m) => t + m.adv, 0);
-      const last = ms[ms.length - 1];
-      const span = (advs + last.left + last.ink - ms[0].left) * size2;
-      const ls = (w.inkR - a - span) / (chars.length - 1);
-      let x = a - ms[0].left * size2;
-      let line2 = '';
-      chars.forEach((ch, i) => {
-        line2 += D.text(x, y2, ch, {
-          size: size2,
-          font,
-          weight,
-          anchor: 'start',
-        });
-        x += ms[i].adv * size2 + ls;
-      });
+      // The spacing stretches TA BILLE to end with ROULE.
+      const line2 = spreadLine(
+        D,
+        'TA BILLE',
+        font,
+        weight,
+        size2,
+        a,
+        w.inkR,
+        y2,
+      );
       return frame(
         logo,
         slant(line2, y2, italic.l2) + slant(w.letters, 0, italic.l1) + w.uni,
@@ -1046,8 +1057,8 @@
    * saddleGap: the letters grow against the unicycle until the bottom of
    * the saddle is this share of the letter height above the U, as the
    * saddle clears the R in M44 (by default the wheel is the size of an O).
-   * line1: { font, weight } for R ULE (by default Montserrat Black, as TA
-   * BILLE). gap2: the gap between the lines, a share of the letter height.
+   * line1, line2: { font, weight } for R ULE and for TA BILLE (by default
+   * Montserrat Black). gap2: the gap between the lines, a share of the letter height.
    * uOverlap: how far the U starts inside the wheel, a share of its
    * diameter. rFront: the R is drawn over the wheel, with a paper cut
    * around it and its counter filled with paper, so the unicycle never
@@ -1061,6 +1072,7 @@
     rOverlap = null,
     saddleGap = null,
     line1 = null,
+    line2 = null,
   } = {}) {
     const logo = { vb: [200, 100] };
     logo.draw = (D) => {
@@ -1113,26 +1125,19 @@
       }
       // TA BILLE: smaller, under ROULE, ends aligned with R and E.
       const h2 = ratio * Hc;
-      const m2 = (ch) => D.measure(ch, font, weight);
-      const size2 = h2 / m2('T').asc;
+      const f2 = line2 || { font, weight };
+      const size2 = h2 / D.measure('T', f2.font, f2.weight).asc;
       const y2 = gap2 * Hc + h2;
-      const chars = [...'TA BILLE'];
-      const ms = chars.map(m2);
-      const advs = ms.slice(0, -1).reduce((a, c) => a + c.adv, 0);
-      const last = ms[ms.length - 1];
-      const span = (advs + last.left + last.ink - ms[0].left) * size2;
-      const ls = (inkR - inkL - span) / (chars.length - 1);
-      let x2 = inkL - ms[0].left * size2;
-      let l2 = '';
-      chars.forEach((ch, i) => {
-        l2 += D.text(x2, y2, ch, {
-          size: size2,
-          font,
-          weight,
-          anchor: 'start',
-        });
-        x2 += ms[i].adv * size2 + ls;
-      });
+      const l2 = spreadLine(
+        D,
+        'TA BILLE',
+        f2.font,
+        f2.weight,
+        size2,
+        inkL,
+        inkR,
+        y2,
+      );
       // The R in front: paper over its counter, a paper cut, then the ink.
       function front() {
         const cb = counterBox('R', f1.font, f1.weight);
@@ -1506,6 +1511,48 @@
       mark: mark(),
     });
   }
+  /* The two lines of B101: ROULE in Big Shoulders Display Black over TA
+   * BILLE in Montserrat Black, natural spacing, TA BILLE as wide as ROULE.
+   * Returns { s, inkL, W (ink width), y2 (baseline of line 2) }. */
+  function plainLines(D, Hc) {
+    const f1 = { font: 'bigshoulders', weight: 900 };
+    const f2 = { font: 'montserrat', weight: 900 };
+    const size = Hc / D.measure('R', f1.font, f1.weight).asc;
+    const w1 = D.measure('ROULE', f1.font, f1.weight);
+    const inkL = w1.left * size;
+    const W = w1.ink * size;
+    let s = D.text(0, 0, 'ROULE', { ...f1, size, anchor: 'start' });
+    const w2 = D.measure('TA BILLE', f2.font, f2.weight);
+    const size2 = W / w2.ink;
+    const y2 = 0.08 * Hc + D.measure('T', f2.font, f2.weight).asc * size2;
+    s += D.text(inkL - w2.left * size2, y2, 'TA BILLE', {
+      ...f2,
+      size: size2,
+      anchor: 'start',
+    });
+    return { s, inkL, W, y2 };
+  }
+
+  /* The two lines of B71 without its unicycle: ROULE as in M44, TA BILLE in
+   * Exo 2 Black at a third of the height, spaced to run from the left of
+   * the R to the right of the final E. */
+  function b71Lines(D) {
+    const w = uniWord(D, 'ROULE', M44);
+    const font = 'exo';
+    const weight = 900;
+    const h2 = M44.Hc / 3;
+    const size2 = h2 / D.measure('T', font, weight).asc;
+    const y2 = 0.08 * M44.Hc + h2;
+    return {
+      s:
+        w.letters +
+        spreadLine(D, 'TA BILLE', font, weight, size2, w.inkL, w.inkR, y2),
+      inkL: w.inkL,
+      W: w.inkR - w.inkL,
+      y2,
+    };
+  }
+
   /* B101-B102: B96 without the unicycle in the word. ROULE (Big Shoulders
    * Display Black, plain O, natural spacing) over TA BILLE (Montserrat
    * Black, natural spacing, sized so both lines have the same width), with
@@ -1517,28 +1564,16 @@
    * the unicycle stands on its own, o.uniGap above ROULE; o.skyGap: the gap
    * between ROULE and the ground line. Both are shares of the letter height.
    * o.air: the space on each side of the unicycle in the gap, a share of its
-   * width (default 0.2; the skyline keeps the size set with 0.2). */
+   * width (default 0.2; the skyline keeps the size set with 0.2).
+   * o.lines: the two lines of text (default plainLines). */
   function skyWord(mode, o = {}) {
     const logo = { vb: [200, 100] };
     logo.draw = (D) => {
       const A = window.RTB_ASSETS;
       const Hc = 60;
-      const f1 = { font: 'bigshoulders', weight: 900 };
-      const f2 = { font: 'montserrat', weight: 900 };
-      const size = Hc / D.measure('R', f1.font, f1.weight).asc;
-      const w1 = D.measure('ROULE', f1.font, f1.weight);
-      const inkL = w1.left * size;
-      const W = w1.ink * size;
-      let s = D.text(0, 0, 'ROULE', { ...f1, size, anchor: 'start' });
-      // TA BILLE as wide as ROULE, a small gap underneath.
-      const w2 = D.measure('TA BILLE', f2.font, f2.weight);
-      const size2 = W / w2.ink;
-      const y2 = 0.08 * Hc + D.measure('T', f2.font, f2.weight).asc * size2;
-      s += D.text(inkL - w2.left * size2, y2, 'TA BILLE', {
-        ...f2,
-        size: size2,
-        anchor: 'start',
-      });
+      const lines = (o.lines || plainLines)(D, Hc);
+      const { inkL, W, y2 } = lines;
+      let s = lines.s;
       // Skyline and unicycle: the unicycle at 70% of the letter height, the
       // skyline scaled so that, centred, it spans 85% of ROULE with the
       // unicycle and a little air on each side of it in the gap.
@@ -1646,6 +1681,147 @@
       uniGap: 0.06,
       air: 0.05,
     }),
+    mark: mark(),
+  });
+  def({
+    id: 'B105',
+    parent: 'B104',
+    change: "B71's two lines, TA under the R",
+    title: 'ROULE / TA BILLE as in B71 under the skyline',
+    idea: 'B104 with the two lines of B71: ROULE in Big Shoulders Display Black as in M44, TA BILLE in Exo 2 Black at a third of the height, now starting under the left edge of the R (there is no wheel to clear) and spaced to end under the final E. Skyline and unicycle as in B104. Simplified: M44.',
+    tags: {
+      pattern: ['P2', 'P8'],
+      shape: 'landscape',
+      type: ['condensed', 'squarish'],
+      weight: 'black',
+      text: ['stacked', 'line-2-small', 'ends-aligned', 'justified'],
+      unicycle: 'in-skyline',
+      skyline: ['split', 'centred', 'detached'],
+      'line-2': '33%',
+      tones: 1,
+    },
+    main: skyWord('centred', {
+      detached: true,
+      skyGap: 0.12,
+      uniGap: 0.06,
+      air: 0.05,
+      lines: b71Lines,
+    }),
+    mark: mark(),
+  });
+  /* The original skyline (skyline.originale.svg, its own unicycle in the
+   * right half), the halves connected: the right half slides left until its
+   * ground line meets the left half's, and a strip of ground line covers the
+   * joint. Drawn as it is otherwise, only moved and scaled. Holes are backed
+   * with paper: under the buildings, the outline copied downwards (as for
+   * the other skyline); inside the wheel, a paper disc stopped at the ground.
+   * x: left edge, y: bottom of the ground line, w: total width. */
+  function skyOrig(D, x, y, w) {
+    const O = window.RTB_ASSETS.skyO;
+    const join = 30; // overlap of the two ground lines, in asset units
+    const dx = O.leftEnd - O.rightStart + join;
+    const k = w / (O.box[2] + dx - O.box[0]);
+    const [gt, gb] = O.ground;
+    const top = O.box[1];
+    const base = O.box[3];
+    const P = D.uid('sko');
+    const SW = D.uid('skw');
+    const CL = D.uid('skl');
+    const CR = D.uid('skr');
+    const GC = D.uid('skg');
+    let copies = '';
+    for (let dy = 0; dy <= base - top; dy += 6)
+      copies += `<use href="#${P}" y="${dy}"/>`;
+    const band = (x0, x1) =>
+      `<rect x="${x0}" y="${top - 10}" width="${x1 - x0}" height="${base - top + 20}"/>`;
+    let s =
+      `<defs><path id="${P}" d="${O.d}"/></defs>` +
+      `<clipPath id="${SW}">${copies}</clipPath>` +
+      `<clipPath id="${CL}">${band(O.box[0] - 10, O.split)}</clipPath>` +
+      `<clipPath id="${CR}">${band(O.split, O.box[2] + 10)}</clipPath>` +
+      `<clipPath id="${GC}"><rect x="${O.box[0]}" y="${top}" width="${O.box[2] - O.box[0]}" height="${gb - top}"/></clipPath>`;
+    const back = ([a, e]) =>
+      `<rect class="p" x="${a}" y="${top}" width="${e - a}" height="${gb - top}" clip-path="url(#${SW})"/>`;
+    const ink = `<path class="i" d="${O.d}"/>`;
+    s += `<g clip-path="url(#${CL})">${back(O.backs[0])}${ink}</g>`;
+    s +=
+      `<g transform="translate(${dx} 0)"><g clip-path="url(#${CR})">${back(O.backs[1])}` +
+      `<circle class="p" cx="${O.wheel.cx}" cy="${O.wheel.cy}" r="${O.wheel.r}" clip-path="url(#${GC})"/>${ink}</g></g>`;
+    s += D.rect(
+      O.leftEnd - join,
+      gt,
+      O.rightStart + dx - O.leftEnd + 2 * join,
+      gb - gt,
+      'i',
+    );
+    return {
+      svg: `<g transform="translate(${x} ${y}) scale(${k}) translate(${-O.box[0]} ${-base})">${s}</g>`,
+      h: (base - top) * k,
+    };
+  }
+
+  /* B106: B105 with the original skyline, connected, centred over ROULE in
+   * place of the fixed skyline and unicycle. */
+  function skyOrigWord(share = 0.85, skyGap = 0.12) {
+    const logo = { vb: [200, 100] };
+    logo.draw = (D) => {
+      const Hc = M44.Hc;
+      const lines = b71Lines(D);
+      const w = share * lines.W;
+      const y = -Hc - skyGap * Hc;
+      const sky = skyOrig(D, lines.inkL + (lines.W - w) / 2, y, w);
+      return frame(
+        logo,
+        lines.s + sky.svg,
+        lines.inkL,
+        lines.inkL + lines.W,
+        y - sky.h,
+        lines.y2,
+        0.06 * Hc,
+      );
+    };
+    return logo;
+  }
+  def({
+    id: 'B106',
+    parent: 'B105',
+    change:
+      'the original skyline, connected, in place of the skyline and unicycle',
+    title: 'ROULE / TA BILLE as in B71 under the original skyline',
+    idea: 'B105 with the fixed skyline and unicycle replaced by the original skyline (skyline.originale.svg), whose right half carries its own unicycle: the two halves connected (the right half slides left until the ground lines meet) and centred on top of ROULE, 85% of its width. Simplified: M44.',
+    tags: {
+      pattern: ['P2', 'P8'],
+      shape: 'landscape',
+      type: ['condensed', 'squarish'],
+      weight: 'black',
+      text: ['stacked', 'line-2-small', 'ends-aligned', 'justified'],
+      unicycle: 'in-skyline',
+      skyline: ['original', 'connected', 'centred'],
+      'line-2': '33%',
+      tones: 1,
+    },
+    main: skyOrigWord(),
+    mark: mark(),
+  });
+  def({
+    id: 'B107',
+    parent: 'B96',
+    change: 'TA BILLE in Exo 2 Black, as in B71',
+    title: 'The unicycle is the O, the R over the wheel, TA BILLE in Exo 2',
+    idea: 'B96 with TA BILLE in Exo 2 Black, as in B71, instead of Montserrat Black: still a third of the letter height, running from the left of the R to the right of the final E. Simplified: M44.',
+    tags: {
+      pattern: 'P8',
+      shape: 'landscape',
+      type: ['condensed', 'squarish'],
+      weight: 'black',
+      text: ['stacked', 'line-2-small', 'ends-aligned'],
+      unicycle: ['in-letter', 'behind-r'],
+      skyline: 'none',
+      letter: 'wheel-O',
+      'line-2': '33%',
+      tones: 1,
+    },
+    main: wheelO({ ...B96, line2: { font: 'exo', weight: 900 } }),
     mark: mark(),
   });
 })();
