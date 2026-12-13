@@ -323,6 +323,12 @@ figcaption {
 .bg-neon-green {
   background: #39ff14;
 }
+.bg-light-orange {
+  background: #ffc58a;
+}
+.hero + .hero {
+  margin-top: 0.5rem;
+}
 .bg-busy {
   /* Stand-in for a photo: busy, mixed tones. */
   background:
@@ -506,6 +512,9 @@ svg .halo-i * {
 }
 
 /* Shortlist: one section per option, its latest version on top. */
+.shortlist .strip {
+  justify-content: center;
+}
 .versions {
   margin: 1.5rem 0 2.5rem;
 }
