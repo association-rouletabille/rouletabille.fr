@@ -571,6 +571,56 @@ From version 2, the shortlisted logos are standalone SVG files
 and the halo computed as real shapes, a halo path and an ink path the page
 (or a website) recolours. S00.2, S01.2, S02.2 and S03.2 are S00 to S03 as
 files, otherwise unchanged.
+S00.3 to S03.3 are the same logos centred on (0, 0): their viewBox runs
+from minus half the width and height to plus half.
+S00.4 to S03.4 are the same logos scaled to fit a 1000 × 1000 box: the
+longer side, halo included, is 1000, still centred on (0, 0).
+
+- **S00.5**: S00.4 with a blocky halo. The halo also covers the letters'
+  convex hull (no holes between R, T and B, the legs of the R filled,
+  straight along the baseline and on the right of the B), and dents narrower
+  than about 16 units are filled (between the saddle and the T, between the
+  bottom of the wheel and the R).
+- **S00.6**: S00.4 with the dents filled and the angles kept (S00.5 was
+  found blobby: rounding everything is out). Sharp (mitred) halo corners,
+  the letters' convex hull, and a straight bevel (6 units) where the
+  unicycle's halo meets the block's top edge (saddle and T) and bottom edge
+  (wheel and R).
+- **S00.7**: S00.6 without the bevels (slanted lines are out): the dents
+  between the saddle and the T and between the wheel and the R are filled
+  by the block's top and bottom edges running straight on, right to left,
+  until they meet the unicycle's halo.
+- **S00.8**: S00.7 with the unicycle 2 units to the left, so its cut no
+  longer chips the R's top left corner (cleared from 1.5 units).
+- **S01.5**: S01.4 with the same change as S00.8: the unicycle 2 units to
+  the left, the R's top left corner no longer chipped. TA BILLE stays put.
+- **S00.9**: S00.8 with the dent on the right of the B (between its
+  bowls) back: the letters' block stops at the deepest point of the dent.
+- **S01.6**: S01.5 on a plate, as S02: one rectangle around ROULE and TA
+  BILLE (sharp corners top right, bottom right, bottom left), flush with the
+  halo of the T on the left (TA starts left of the R: flush with the R, the
+  T's arm stuck out) and of the E on the right. The unicycle keeps its halo.
+- **S02.5**: S02.4 with line 2 on a plate, as S03.7 (one rectangle flush
+  with the halo of the R and of the E), and the notches of the E of ROULE
+  filled. The rest of the halo is unchanged (round corners).
+- **S02.6**: S02.5 with square corners at the top left of the R and the
+  top right of the E.
+- **S02.7**: S02.6 with the notches under the round ends of the skyline's
+  halo filled: a straight vertical edge from its far left and far right
+  down to the top of ROULE's halo.
+- **S03.5**: S03.4 with a blocky halo, angles kept, as for S00: sharp
+  corners; U, L and E as one block (the U's opening and the E's notches
+  kept); T and A as one block from the T's stem (the left of the T kept);
+  a strip along the bottoms of B, I, L, L and E. The ink and the blocks are
+  grown apart then joined (growing them together shaved slivers off the
+  ink's halo), and notches under 1 unit wide are closed.
+- **S03.6**: S03.5 with line 2 on a plate (its halo was found ugly: bottoms
+  of TA and BILLE not aligned, the bottom E sticking out past the top E).
+  The halo of line 2 is one rectangle, flush with the R's halo on the left
+  and the halo of the E of ROULE on the right, the gap between TA and BILLE
+  filled, a piece taken out under the T's left arm.
+- **S03.7**: S03.6 with the plate whole (the space under the T's left arm
+  filled) and the notches of the E of ROULE filled.
 
 ## What works / what doesn't
 
