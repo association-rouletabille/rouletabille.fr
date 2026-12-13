@@ -560,10 +560,10 @@ Three options selected for fine-tuning, on a page of their own
 
 Fine-tuning happens in versions: S01.2, S01.3… (S01 is version 1). The
 page shows each option's latest version, the earlier ones folded
-underneath. Its tryouts come in four rows: dark, pink ink and blue ink
-(Caribbean sea) on white; light, light yellow ink and light green ink on
-black; protected dark on the zebra and on neon red; protected light on the
-zebra and on neon green.
+underneath. Its tryouts come in two rows: dark, pink ink and blue ink (Caribbean sea)
+on white, then light, light yellow ink and light green ink on black; then
+protected dark on the zebra and on neon red, protected light on the zebra
+and on neon green.
 
 ## What works / what doesn't
 

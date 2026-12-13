@@ -824,7 +824,8 @@
    * view.headers, view.avatars, view.favicons set to false; view.tiles
    * replaces the row of tryouts (a list of [variant, background, caption,
    * halo]), view.tileRows lays them out on several rows (a list of such
-   * lists); view.versions groups the cards by option (S01, S01.2, S01.3…),
+   * lists); view.showcase adds the main logo again, full size, under it
+   * ([variant, background, caption, halo]); view.versions groups the cards by option (S01, S01.2, S01.3…),
    * the latest version on top and the earlier ones folded underneath,
    * instead of by round. */
   let VIEW = {};
@@ -1024,6 +1025,12 @@
       `<figure><div class="hdr"><div class="slot" style="width:${r2(Math.max(px, (px * vb[0]) / vb[1]))}px;height:${px}px">${inst(sym, vb, 'v-header')}</div>` +
       `<div><div class="name">Monocycle</div><div class="sub">Paris / Île de France</div></div></div><figcaption>${cap}</figcaption></figure>`;
 
+    // view.showcase: [variant, background, caption, halo], the main logo
+    // again at full size under it (to show its protective outline).
+    const showcase = VIEW.showcase
+      ? `<div class="hero ${VIEW.showcase[1]}"><figure>${inst(M, mvb, VIEW.showcase[0], { box: [340, 250], halo: VIEW.showcase[3] })}<figcaption>${VIEW.showcase[2]}</figcaption></figure></div>`
+      : '';
+
     // Tryouts: one row, or the rows of view.tileRows.
     const rows = (VIEW.tileRows || [VIEW.tiles || TILES]).map((row) =>
       row.map(([v, bg, cap, halo]) => tile(M, mvb, v, bg, cap, halo)).join(''),
@@ -1061,6 +1068,7 @@
         <figure>${inst(M, mvb, 'v-dark', { box: [340, 250] })}<figcaption>main</figcaption></figure>
         ${o.mark ? `<figure>${inst(K, kvb, 'v-dark', { box: [150, 150] })}<figcaption>simplified</figcaption></figure>` : ''}
       </div>
+      ${showcase}
       ${
         VIEW.headers === false
           ? ''

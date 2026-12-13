@@ -20,7 +20,7 @@
     />
     <link rel="stylesheet" href="shared/style.css" />
   </head>
-  <body>
+  <body class="shortlist">
     <nav class="pages">
       <a href="path-a.html">Path A: refresh the stamp</a
       ><a href="path-b.html">Path B: new design</a
@@ -52,13 +52,12 @@
           avatars: false,
           favicons: false,
           versions: true,
+          showcase: ['v-dark', 'bg-light-orange', 'protected dark', 'white'],
           tileRows: [
             [
               ['v-dark', 'bg-white', 'dark'],
               ['v-pink', 'bg-white', 'pink ink'],
               ['v-blue', 'bg-white', 'blue ink'],
-            ],
-            [
               ['v-light', 'bg-black', 'light'],
               ['v-yellow', 'bg-black', 'light yellow ink'],
               ['v-green', 'bg-black', 'light green ink'],
@@ -66,8 +65,6 @@
             [
               ['v-dark', 'bg-busy', 'protected dark', 'white'],
               ['v-dark', 'bg-neon-red', 'protected dark', 'white'],
-            ],
-            [
               ['v-light', 'bg-busy', 'protected light', 'black'],
               ['v-light', 'bg-neon-green', 'protected light', 'black'],
             ],
