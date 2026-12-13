@@ -485,6 +485,20 @@ and base layouts on patterns found in real logos (T2).
   its width on each side instead of 20%, the halves keeping their size) and
   lowered by a third (12% of the letter height above ROULE instead of
   18%); the unicycle stays where it was.
+- **B105**: B104 with the two lines of B71: ROULE as in M44, TA BILLE in
+  Exo 2 Black at a third of the height, now starting under the left edge
+  of the R (there is no wheel to clear) and spaced to end under the final
+  E. Skyline and unicycle as in B104.
+- **B106**: B105 with the fixed skyline and unicycle replaced by the
+  original skyline (`skyline.originale.svg`, added to `shared/assets.js` as
+  `skyO`), whose right half carries its own unicycle. The halves are
+  connected: the right half slides left until the ground lines meet, a
+  strip of ground line covering the joint. Centred on top of ROULE, 85% of
+  its width. Holes are backed with paper (the outline copied downwards
+  under the buildings, a paper disc inside the wheel).
+- **B107**: B96 with TA BILLE in Exo 2 Black, as in B71, instead of
+  Montserrat Black: still a third of the letter height, from the left of
+  the R to the right of the final E.
 - **Results**: B70-B73 +2 (heavy square line 2, a quarter or a third of the
   height, starting just right of the wheel). B74-B77 -1: the T aligned with
   the R is visually less interesting than the T tucked against the wheel.
@@ -515,9 +529,20 @@ and base layouts on patterns found in real logos (T2).
   B96 +5: the R in front of the wheel, over a fifth of it, with an opaque
   counter.
   B73, B78 and B94 lowered from +5 to +2 (comments kept).
+  B71 lowered from +5 to +2, then back to +5 (comments kept).
+  B96 lowered from +5 to +2.
+  Votes on B70, B72 and B73 withdrawn (their comments kept).
+  2026-12-13: all other votes withdrawn (comments kept) except B71, B106
+  and B107, which stay at +5. Withdrawn: B51, B54, B63-B65, B74-B78, B87,
+  B88, B94, B96, B102, and on the simplified page M44-M46.
+  B89 comment: resolves B87's remark on matching the typefaces of the
+  main and simplified versions (R ULE in Big Shoulders).
   B73 comment: use B96's typeface for TA BILLE (Montserrat Black).
   B102 -1: justifying the skyline leaves too much space around the
   unicycle.
+  B107 +5: B96 with TA BILLE in Exo 2 Black, as in B71.
+  B106 +5: B71's two lines under the original skyline, its halves
+  connected and centred over ROULE.
 
 ## What works / what doesn't
 
