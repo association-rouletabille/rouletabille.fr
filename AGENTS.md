@@ -11,6 +11,8 @@ Keep this file short, practical, and focused on repository-specific habits.
   [lib/markdown-pages](lib/markdown-pages/README.md).
 - Site content is written in French; code, comments, and commit messages are in
   English.
+- `logo-redesign/` holds the logo explorations, outside the site build, with
+  its own `package.json` (`npm run serve` there to view the pages).
 
 ## Working rules
 

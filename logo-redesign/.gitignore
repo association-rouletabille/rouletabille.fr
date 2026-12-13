@@ -1,2 +1,5 @@
 # Temporary inspiration material harvested from the web (not committed).
 inspiration/
+
+# Dependencies of the tooling (package.json).
+node_modules/

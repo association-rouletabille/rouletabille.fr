@@ -1,0 +1,12 @@
+{
+  "name": "rtb-logo-redesign",
+  "private": true,
+  "description": "Logo explorations for Roule Ta Bille: tooling for the pages and the logo SVGs.",
+  "type": "module",
+  "scripts": {
+    "serve": "serve . --listen 8080"
+  },
+  "devDependencies": {
+    "serve": "^14.2.8"
+  }
+}
