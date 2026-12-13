@@ -529,3 +529,14 @@ svg .halo-i * {
 .versions .older .cards {
   margin-top: 0.6rem;
 }
+
+/* Logos from standalone SVG files: the halo path shows on protected tryouts only. */
+.logo .halo {
+  fill: none;
+}
+.logo.show-halo-white .halo {
+  fill: #fff;
+}
+.logo.show-halo-black .halo {
+  fill: #000;
+}
