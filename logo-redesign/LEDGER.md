@@ -469,6 +469,22 @@ and base layouts on patterns found in real logos (T2).
   loaded with an italic, so the letters are slanted 10° to the right about
   their baseline (an oblique); the unicycle is not slanted. Lines keep
   their baselines, so the ends stay aligned at the baseline.
+- **B101-B102**: B96 with the unicycle taken out of the word. ROULE (Big
+  Shoulders Display Black, plain O) over TA BILLE (Montserrat Black), both
+  in their natural letter spacing, TA BILLE sized to the width of ROULE.
+  On top of ROULE, the skyline split in two, the unicycle (70% of the
+  letter height) standing on the ground line between the halves. B101: the
+  skyline centred, 85% of the width of ROULE. B102: the same skyline
+  justified to the full width, the gap around the unicycle taking up the
+  difference.
+- **B103**: B101 with the skyline halves detached (no ground line across
+  the gap) and raised (18% of the letter height above ROULE instead of
+  10%), and the unicycle, standing on its own between them, brought down
+  closer to the U (6% of the letter height above it).
+- **B104**: B103 with the skyline halves in close to the unicycle (5% of
+  its width on each side instead of 20%, the halves keeping their size) and
+  lowered by a third (12% of the letter height above ROULE instead of
+  18%); the unicycle stays where it was.
 - **Results**: B70-B73 +2 (heavy square line 2, a quarter or a third of the
   height, starting just right of the wheel). B74-B77 -1: the T aligned with
   the R is visually less interesting than the T tucked against the wheel.
@@ -499,6 +515,9 @@ and base layouts on patterns found in real logos (T2).
   B96 +5: the R in front of the wheel, over a fifth of it, with an opaque
   counter.
   B73, B78 and B94 lowered from +5 to +2 (comments kept).
+  B73 comment: use B96's typeface for TA BILLE (Montserrat Black).
+  B102 -1: justifying the skyline leaves too much space around the
+  unicycle.
 
 ## What works / what doesn't
 
