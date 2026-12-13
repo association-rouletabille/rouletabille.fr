@@ -238,11 +238,17 @@ export const union = (...shapes) => run(ClipType.ctUnion, shapes.flat());
 export const difference = (a, b) => run(ClipType.ctDifference, a, b);
 export const intersection = (a, b) => run(ClipType.ctIntersection, a, b);
 
-/* The shape grown (or shrunk, d < 0) by d units, with round corners. */
-export function offset(shape, d) {
+/* The shape grown (or shrunk, d < 0) by d units, with round corners, or
+ * with sharp ones (join 'miter': corners kept as angles, very sharp ones
+ * cut off at twice d). */
+export function offset(shape, d, join = 'round') {
   if (!d) return shape;
   const co = new ClipperOffset(2, ARC_TOLERANCE);
-  co.AddPaths(union(shape), JoinType.jtRound, EndType.etClosedPolygon);
+  co.AddPaths(
+    union(shape),
+    join === 'miter' ? JoinType.jtMiter : JoinType.jtRound,
+    EndType.etClosedPolygon,
+  );
   const out = [];
   co.Execute(out, d * SCALE);
   return out;
@@ -342,9 +348,10 @@ function simplify(pts, tol) {
   return pts.filter((_, i) => keep[i]);
 }
 
-/* SVG path data, shifted by (dx, dy): each polygon simplified within tol
- * units (far below what shows), coordinates rounded to 2 decimals. */
-export function pathData(shape, dx = 0, dy = 0, tol = 0.01) {
+/* SVG path data, shifted by (dx, dy) then scaled by k: each polygon
+ * simplified within tol logo units (far below what shows), coordinates
+ * rounded to 2 decimals. */
+export function pathData(shape, dx = 0, dy = 0, tol = 0.01, k = 1) {
   const r = (v) => Math.round(v * 100) / 100;
   return shape
     .map((p) => {
@@ -353,7 +360,7 @@ export function pathData(shape, dx = 0, dy = 0, tol = 0.01) {
         p.map(({ X, Y }) => [X / SCALE + dx, Y / SCALE + dy]),
         tol,
       )) {
-        const s = [r(q[0]), r(q[1])];
+        const s = [r(q[0] * k), r(q[1] * k)];
         const last = pts[pts.length - 1];
         if (last && last[0] === s[0] && last[1] === s[1]) continue;
         pts.push(s);
@@ -377,4 +384,26 @@ export function asset() {
     assets = ctx.window.RTB_ASSETS;
   }
   return assets;
+}
+
+/* The convex hull of a shape: one polygon around all its points. */
+export function hull(shape) {
+  const pts = shape
+    .flat()
+    .map(({ X, Y }) => [X, Y])
+    .sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const cross = (o, a, b) =>
+    (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const half = (list) => {
+    const h = [];
+    for (const p of list) {
+      while (h.length >= 2 && cross(h[h.length - 2], h[h.length - 1], p) <= 0)
+        h.pop();
+      h.push(p);
+    }
+    h.pop();
+    return h;
+  };
+  const ring = [...half(pts), ...half([...pts].reverse())];
+  return [ring.map(([X, Y]) => ({ X, Y }))];
 }
