@@ -736,15 +736,21 @@
   }
 
   /* Option identifiers (A12, B07.2, M44) become links to their card, on
-   * their own page: path-a.html, path-b.html or simplified.html. */
-  const PAGES = { A: 'path-a.html', B: 'path-b.html', M: 'simplified.html' };
+   * their own page: path-a.html, path-b.html, simplified.html or
+   * shortlist.html. */
+  const PAGES = {
+    A: 'path-a.html',
+    B: 'path-b.html',
+    M: 'simplified.html',
+    S: 'shortlist.html',
+  };
   const optHref = (id) =>
     `${PAGES[id[0].toUpperCase()]}#opt-${id.toUpperCase()}`;
   const optLink = (id) =>
     `<a class="opt-link mono" href="${optHref(id)}">${esc(id)}</a>`;
   /* Escapes text and turns every option identifier in it into a link. */
   const linkIds = (text) =>
-    esc(text).replace(/\b([ABM]\d{2,3}(?:\.\d+)?)\b/g, (m, id) => optLink(id));
+    esc(text).replace(/\b([ABMS]\d{2,3}(?:\.\d+)?)\b/g, (m, id) => optLink(id));
 
   const fmtScore = (s) => (s === null ? '' : (s > 0 ? '+' : '') + s.toFixed(1));
 
@@ -814,12 +820,30 @@
     };
   }
 
-  async function render(letter) {
+  /* What the cards show. render(letter, view) turns parts off with
+   * view.headers, view.avatars, view.favicons set to false; view.tiles
+   * replaces the row of tryouts (a list of [variant, background, caption,
+   * halo]), view.tileRows lays them out on several rows (a list of such
+   * lists); view.versions groups the cards by option (S01, S01.2, S01.3…),
+   * the latest version on top and the earlier ones folded underneath,
+   * instead of by round. */
+  let VIEW = {};
+  const TILES = [
+    ['v-dark', 'bg-white', 'dark'],
+    ['v-light', 'bg-black', 'light'],
+    ['v-dark', 'bg-busy', 'protected dark', 'white'],
+    ['v-light', 'bg-busy', 'protected light', 'black'],
+    ['v-dark', 'bg-rust', 'protected dark', 'white'],
+    ['v-pink', 'bg-white', 'pink ink'],
+  ];
+
+  async function render(letter, view = {}) {
+    VIEW = view;
     await loadFonts();
     const opts = options.filter((o) => o.id.startsWith(letter));
-    const entries = (window.RTB_VOTES || []).filter((v) =>
-      v.option.toUpperCase().startsWith(letter),
-    );
+    // All votes, not only this page's: a card shows the comments of its
+    // ancestors, which may live on another page (S01 refines B71).
+    const entries = window.RTB_VOTES || [];
     // Scored lines are votes (latest per voter counts); lines without a
     // score are comments, all kept, and never count in the scores. A line
     // with retract: true withdraws the voter's vote on the option (its
@@ -884,6 +908,17 @@
         )
       : opts;
     const main = document.getElementById('options');
+    const cardOf = (o) =>
+      card(o, {
+        votes: byOpt.get(o.id.toUpperCase()) || [],
+        notes: notesBy.get(o.id.toUpperCase()) || [],
+        ancestors: inherited(o, byOpt, notesBy),
+      });
+    if (view.versions) {
+      renderVersions(main, shown, cardOf, !!only || params.has('all'));
+      if (hashId()) showOption(hashId());
+      return;
+    }
     const rounds = [...new Set(shown.map((o) => o.round))].sort(
       (a, b) => a - b,
     );
@@ -898,18 +933,43 @@
       const grid = document.createElement('div');
       grid.className = 'cards';
       for (const o of shown.filter((x) => x.round === r))
-        grid.append(
-          card(o, {
-            votes: byOpt.get(o.id.toUpperCase()) || [],
-            notes: notesBy.get(o.id.toUpperCase()) || [],
-            ancestors: inherited(o, byOpt, notesBy),
-          }),
-        );
+        grid.append(cardOf(o));
       box.append(grid);
       main.append(box);
     }
     // A link to a card (#opt-B07) works once the cards exist.
     if (hashId()) showOption(hashId());
+  }
+
+  /* Cards grouped by option: S01, S01.2, S01.3… are versions of S01. The
+   * latest version (highest number; S01 itself is version 1) is shown, the
+   * earlier ones are folded underneath, newest first. */
+  function renderVersions(main, shown, cardOf, unfold) {
+    const groups = new Map();
+    for (const o of shown) {
+      const base = o.id.split('.')[0];
+      if (!groups.has(base)) groups.set(base, []);
+      groups.get(base).push(o);
+    }
+    const num = (o) => +(o.id.split('.')[1] || 1);
+    for (const [base, list] of groups) {
+      list.sort((a, b) => num(b) - num(a));
+      const box = document.createElement('section');
+      box.className = 'versions';
+      box.append(cardOf(list[0]));
+      if (list.length > 1) {
+        const older = document.createElement('details');
+        older.className = 'older';
+        older.open = unfold;
+        older.innerHTML = `<summary>Earlier versions of ${esc(base)} <small>(${list.length - 1})</small></summary>`;
+        const grid = document.createElement('div');
+        grid.className = 'cards';
+        for (const o of list.slice(1)) grid.append(cardOf(o));
+        older.append(grid);
+        box.append(older);
+      }
+      main.append(box);
+    }
   }
 
   const hashId = () => location.hash.replace(/^#opt-/, '');
@@ -964,6 +1024,29 @@
       `<figure><div class="hdr"><div class="slot" style="width:${r2(Math.max(px, (px * vb[0]) / vb[1]))}px;height:${px}px">${inst(sym, vb, 'v-header')}</div>` +
       `<div><div class="name">Monocycle</div><div class="sub">Paris / Île de France</div></div></div><figcaption>${cap}</figcaption></figure>`;
 
+    // Tryouts: one row, or the rows of view.tileRows.
+    const rows = (VIEW.tileRows || [VIEW.tiles || TILES]).map((row) =>
+      row.map(([v, bg, cap, halo]) => tile(M, mvb, v, bg, cap, halo)).join(''),
+    );
+    const tileRows = rows.map((r) => `<div class="strip">${r}</div>`).join('');
+
+    // Last strip: avatars, the simplified version's other variants, icons.
+    const last = [
+      VIEW.avatars === false
+        ? ''
+        : `<figure><div class="avatar">${inst(M, mvb, 'v-dark')}</div><figcaption>avatar · main</figcaption></figure>`,
+      o.mark && VIEW.avatars !== false
+        ? `<figure><div class="avatar">${inst(K, kvb, 'v-dark')}</div><figcaption>avatar · simplified</figcaption></figure>`
+        : '',
+      o.mark ? tile(K, kvb, 'v-light', 'bg-black', 'simplified light') : '',
+      o.mark
+        ? tile(K, kvb, 'v-dark', 'bg-busy', 'simplified protected', 'white')
+        : '',
+      VIEW.favicons === false
+        ? ''
+        : `<figure><div class="fav">${[48, 32, 16].map((px) => inst(K, kvb, 'v-dark', { box: [px, px] })).join('')}</div><figcaption>48 · 32 · 16 px</figcaption></figure>`,
+    ].join('');
+
     el.innerHTML = `
       <div class="card-head">
         <a class="card-id" href="${optHref(o.id)}">${esc(o.id)}</a>
@@ -978,30 +1061,17 @@
         <figure>${inst(M, mvb, 'v-dark', { box: [340, 250] })}<figcaption>main</figcaption></figure>
         ${o.mark ? `<figure>${inst(K, kvb, 'v-dark', { box: [150, 150] })}<figcaption>simplified</figcaption></figure>` : ''}
       </div>
-      <div class="strip">
+      ${
+        VIEW.headers === false
+          ? ''
+          : `<div class="strip">
         ${hdr(M, mvb, 72, 'header 72 px · main')}
         ${o.mark ? hdr(K, kvb, 72, 'header 72 px · simplified') : ''}
         ${hdr(K, kvb, 40, `header 40 px · ${o.mark ? 'simplified' : 'main'}`)}
-      </div>
-      <div class="strip">
-        ${tile(M, mvb, 'v-dark', 'bg-white', 'dark')}
-        ${tile(M, mvb, 'v-light', 'bg-black', 'light')}
-        ${tile(M, mvb, 'v-dark', 'bg-busy', 'protected dark', 'white')}
-        ${tile(M, mvb, 'v-light', 'bg-busy', 'protected light', 'black')}
-        ${tile(M, mvb, 'v-dark', 'bg-rust', 'protected dark', 'white')}
-        ${tile(M, mvb, 'v-pink', 'bg-white', 'pink ink')}
-      </div>
-      <div class="strip">
-        <figure><div class="avatar">${inst(M, mvb, 'v-dark')}</div><figcaption>avatar · main</figcaption></figure>
-        ${o.mark ? `<figure><div class="avatar">${inst(K, kvb, 'v-dark')}</div><figcaption>avatar · simplified</figcaption></figure>` : ''}
-        ${o.mark ? tile(K, kvb, 'v-light', 'bg-black', 'simplified light') : ''}
-        ${o.mark ? tile(K, kvb, 'v-dark', 'bg-busy', 'simplified protected', 'white') : ''}
-        <figure><div class="fav">
-          ${inst(K, kvb, 'v-dark', { box: [48, 48] })}
-          ${inst(K, kvb, 'v-dark', { box: [32, 32] })}
-          ${inst(K, kvb, 'v-dark', { box: [16, 16] })}
-        </div><figcaption>48 · 32 · 16 px</figcaption></figure>
-      </div>
+      </div>`
+      }
+      ${tileRows}
+      ${last ? `<div class="strip">${last}</div>` : ''}
 `;
     return el;
   }

@@ -544,6 +544,27 @@ and base layouts on patterns found in real logos (T2).
   B106 +5: B71's two lines under the original skyline, its halves
   connected and centred over ROULE.
 
+## Shortlist
+
+Three options selected for fine-tuning, on a page of their own
+(`explorations/shortlist.html`), copied as they are:
+
+- **S00**: M44, the simplified logo the three share, on a card of its own;
+  the other cards show the main logo only.
+- **S01**: B71 (ROULE with the unicycle over the R, TA BILLE in Exo 2 Black
+  at a third of the height, starting right of the wheel).
+- **S02**: B106 (B71's two lines under the original skyline, connected and
+  centred).
+- **S03**: B107 (the unicycle as the O, the R in front of the wheel, TA
+  BILLE in Exo 2 Black).
+
+Fine-tuning happens in versions: S01.2, S01.3… (S01 is version 1). The
+page shows each option's latest version, the earlier ones folded
+underneath. Its tryouts come in four rows: dark, pink ink and blue ink
+(Caribbean sea) on white; light, light yellow ink and light green ink on
+black; protected dark on the zebra and on neon red; protected light on the
+zebra and on neon green.
+
 ## What works / what doesn't
 
 Cumulative lessons, updated after each round.
