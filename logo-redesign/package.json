@@ -4,9 +4,15 @@
   "description": "Logo explorations for Roule Ta Bille: tooling for the pages and the logo SVGs.",
   "type": "module",
   "scripts": {
-    "serve": "serve . --listen 8080"
+    "serve": "serve . --listen 8080",
+    "build:svg": "node explorations/shortlist/build.mjs"
   },
   "devDependencies": {
-    "serve": "^14.2.8"
+    "@fontsource/big-shoulders-display": "^5.3.1",
+    "@fontsource/exo-2": "^5.3.1",
+    "clipper-lib": "^6.4.2",
+    "opentype.js": "^2.0.2",
+    "serve": "^14.2.8",
+    "svgpath": "^2.7.2"
   }
 }

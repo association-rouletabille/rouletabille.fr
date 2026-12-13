@@ -565,6 +565,13 @@ on white, then light, light yellow ink and light green ink on black; then
 protected dark on the zebra and on neon red, protected light on the zebra
 and on neon green.
 
+From version 2, the shortlisted logos are standalone SVG files
+(`explorations/shortlist/svg/<version>.svg`), each built from scratch by
+`shortlist/build.mjs`: letters outlined from the font files, the paper cuts
+and the halo computed as real shapes, a halo path and an ink path the page
+(or a website) recolours. S00.2, S01.2, S02.2 and S03.2 are S00 to S03 as
+files, otherwise unchanged.
+
 ## What works / what doesn't
 
 Cumulative lessons, updated after each round.

@@ -20,14 +20,27 @@ Then open <http://localhost:8080/explorations/shortlist.html> (or
 
 ## Using the logo
 
-This page explains how to use the final logo files once they are exported
-from the shortlist (`explorations/shortlist.html`). The export does not
-exist yet; the names below are the planned ones.
+The shortlisted logos are built as standalone SVG files in
+`explorations/shortlist/svg/` (`S00.2.svg`, `S01.2.svg`…), one per
+version:
+
+```sh
+npm run build:svg              # builds the versions that have no file yet
+npm run build:svg -- S01.3     # rebuilds these versions
+```
+
+Each version is defined in `explorations/shortlist/build.mjs` and drawn from
+scratch (letters outlined from the font files, the unicycle and the skyline
+from the fixed assets), never derived from an earlier file. A file already
+voted on is not rebuilt: a change is a new version. The build also writes
+`explorations/shortlist/svgs.js`, which the shortlist page inlines.
+
+The ready-coloured copies below are not exported yet.
 
 ### The files
 
 Each logo shape (the main logo and the simplified "RTB" logo) comes as one
-source SVG with two layers:
+source SVG with two paths:
 
 - `halo`: the protective outline, with every hole filled (the inside of
   the letters, the wheel, the gaps around the unicycle). Nothing in the

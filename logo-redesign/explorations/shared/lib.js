@@ -680,6 +680,9 @@
   const define = (o) => options.push(o);
 
   const SYMBOLS = new Map();
+  // Logos drawn from standalone SVG files (shortlist): they carry their own
+  // halo path, shown in place of the halo filter.
+  const FILE_SYMBOLS = new Set();
   const HALO = 5; // halo radius of the protected variants, in logo units
 
   function defsHtml() {
@@ -711,8 +714,10 @@
     const [w, h] = vb;
     const size = o.box ? fit(vb, o.box) : null;
     const dims = size ? `width="${r2(size[0])}" height="${r2(size[1])}"` : '';
-    const filter = o.halo ? ` filter="url(#halo-${o.halo})"` : '';
-    const pad = o.halo ? HALO + 1 : 0;
+    const file = FILE_SYMBOLS.has(symId);
+    const filter = o.halo && !file ? ` filter="url(#halo-${o.halo})"` : '';
+    const pad = o.halo && !file ? HALO + 1 : 0;
+    if (file && o.halo) cls += ` show-halo-${o.halo}`;
     // Content is inlined (not <use>): Chrome would resolve the colour
     // variables in the context of the original, where they are unset.
     // Ids are dropped; textPath references resolve to the hidden copy.
@@ -873,6 +878,8 @@
         const D = makeDraw(`${o.id.replace(/\./g, '_')}-${part}`);
         const content = o[part].draw(D);
         SYMBOLS.set(`sym-${o.id.replace(/\./g, '_')}-${part}`, content);
+        if (o[part].file)
+          FILE_SYMBOLS.add(`sym-${o.id.replace(/\./g, '_')}-${part}`);
         defs += content;
       }
     }
