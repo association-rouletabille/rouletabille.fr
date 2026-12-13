@@ -375,4 +375,18 @@ window.RTB_VOTES = [
     comment: 'Move the R to the right to show a little more of its left leg',
   },
   { date: '2026-12-12', voter: 'Em', option: 'B94', score: 2, comment: '' },
+  {
+    date: '2026-12-13',
+    voter: 'Em',
+    option: 'B73',
+    score: null,
+    comment: 'Use the same typeface as B96 for TA BILLE (Montserrat Black)',
+  },
+  {
+    date: '2026-12-13',
+    voter: 'Em',
+    option: 'B102',
+    score: -1,
+    comment: 'Too much space around the unicycle',
+  },
 ];

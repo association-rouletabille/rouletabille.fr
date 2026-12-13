@@ -1506,4 +1506,146 @@
       mark: mark(),
     });
   }
+  /* B101-B102: B96 without the unicycle in the word. ROULE (Big Shoulders
+   * Display Black, plain O, natural spacing) over TA BILLE (Montserrat
+   * Black, natural spacing, sized so both lines have the same width), with
+   * the skyline on top of ROULE: left half, the unicycle standing on the
+   * ground line, right half. mode 'centred': the skyline is narrower than
+   * ROULE and centred over it; 'justified': the skyline spans ROULE, the gap
+   * around the unicycle taking up the difference.
+   * o.detached: the halves stand apart (no ground line across the gap) and
+   * the unicycle stands on its own, o.uniGap above ROULE; o.skyGap: the gap
+   * between ROULE and the ground line. Both are shares of the letter height.
+   * o.air: the space on each side of the unicycle in the gap, a share of its
+   * width (default 0.2; the skyline keeps the size set with 0.2). */
+  function skyWord(mode, o = {}) {
+    const logo = { vb: [200, 100] };
+    logo.draw = (D) => {
+      const A = window.RTB_ASSETS;
+      const Hc = 60;
+      const f1 = { font: 'bigshoulders', weight: 900 };
+      const f2 = { font: 'montserrat', weight: 900 };
+      const size = Hc / D.measure('R', f1.font, f1.weight).asc;
+      const w1 = D.measure('ROULE', f1.font, f1.weight);
+      const inkL = w1.left * size;
+      const W = w1.ink * size;
+      let s = D.text(0, 0, 'ROULE', { ...f1, size, anchor: 'start' });
+      // TA BILLE as wide as ROULE, a small gap underneath.
+      const w2 = D.measure('TA BILLE', f2.font, f2.weight);
+      const size2 = W / w2.ink;
+      const y2 = 0.08 * Hc + D.measure('T', f2.font, f2.weight).asc * size2;
+      s += D.text(inkL - w2.left * size2, y2, 'TA BILLE', {
+        ...f2,
+        size: size2,
+        anchor: 'start',
+      });
+      // Skyline and unicycle: the unicycle at 70% of the letter height, the
+      // skyline scaled so that, centred, it spans 85% of ROULE with the
+      // unicycle and a little air on each side of it in the gap.
+      const uh = 0.7 * Hc;
+      const uw = D.uniSize(uh)[0];
+      const halves =
+        A.skyL.box[2] - A.skyL.box[0] + (A.skyR.box[2] - A.skyR.box[0]);
+      const air = 0.2 * uw;
+      const sc = (0.85 * W - uw - 2 * air) / halves;
+      const gapW =
+        mode === 'justified' ? W - halves * sc : uw + 2 * (o.air ?? 0.2) * uw;
+      const total = halves * sc + gapW;
+      const x0 = inkL + (W - total) / 2;
+      const yG = -Hc - (o.skyGap ?? 0.1) * Hc; // bottom of the ground line
+      const z = D.skySize({ s: sc, gap: gapW / sc });
+      s += D.skyF({
+        x: x0,
+        y: yG,
+        s: sc,
+        gap: gapW / sc,
+        anchor: 'bl',
+        bridge: !o.detached,
+      });
+      const gx = x0 + (A.skyL.box[2] - A.skyL.box[0]) * sc + gapW / 2;
+      const uBase = o.detached ? -Hc - o.uniGap * Hc : yG - z.ground;
+      s += D.uniF({ x: gx - uw / 2, y: uBase, h: uh, anchor: 'bl' });
+      return frame(
+        logo,
+        s,
+        inkL,
+        inkL + W,
+        Math.min(yG - z.h, uBase - uh),
+        y2,
+        0.06 * Hc,
+      );
+    };
+    return logo;
+  }
+  for (const [id, mode, how] of [
+    ['B101', 'centred', 'centred over ROULE, with blank space on each side'],
+    [
+      'B102',
+      'justified',
+      'justified to the width of ROULE, the gap around the unicycle taking up the difference',
+    ],
+  ]) {
+    def({
+      id,
+      parent: 'B96',
+      change: `no unicycle in the word, skyline with the unicycle on top, ${mode}`,
+      title: `ROULE / TA BILLE under the skyline, ${mode}`,
+      idea: `B96 with the unicycle taken out of the word: ROULE with a plain O over TA BILLE, both with their natural letter spacing, TA BILLE sized to the width of ROULE. On top of ROULE, the skyline split in two with the unicycle standing on the ground line between the halves, ${how}. Simplified: M44.`,
+      tags: {
+        pattern: 'P8',
+        shape: 'landscape',
+        type: ['condensed', 'geometric'],
+        weight: 'black',
+        text: ['stacked', 'ends-aligned'],
+        unicycle: 'in-skyline',
+        skyline: ['split', mode],
+        tones: 1,
+      },
+      main: skyWord(mode),
+      mark: mark(),
+    });
+  }
+  def({
+    id: 'B103',
+    parent: 'B101',
+    change: 'skyline halves detached and raised, unicycle lower',
+    title: 'ROULE / TA BILLE under the skyline, halves detached',
+    idea: 'B101 with the two halves of the skyline detached (no ground line across the gap) and raised slightly (18% of the letter height above ROULE instead of 10%), and the unicycle, standing on its own between them, brought down closer to the U (6% of the letter height above it). Simplified: M44.',
+    tags: {
+      pattern: 'P8',
+      shape: 'landscape',
+      type: ['condensed', 'geometric'],
+      weight: 'black',
+      text: ['stacked', 'ends-aligned'],
+      unicycle: 'in-skyline',
+      skyline: ['split', 'centred', 'detached'],
+      tones: 1,
+    },
+    main: skyWord('centred', { detached: true, skyGap: 0.18, uniGap: 0.06 }),
+    mark: mark(),
+  });
+  def({
+    id: 'B104',
+    parent: 'B103',
+    change: 'skyline closer to the unicycle and lowered',
+    title: 'ROULE / TA BILLE under the skyline, halves close to the unicycle',
+    idea: 'B103 with the skyline halves brought in close to the unicycle (5% of its width of space on each side instead of 20%; the halves keep their size) and lowered a little: the gap between ROULE and the ground line is a third smaller (12% of the letter height instead of 18%). The unicycle stays where it was, 6% of the letter height above the U. Simplified: M44.',
+    tags: {
+      pattern: 'P8',
+      shape: 'landscape',
+      type: ['condensed', 'geometric'],
+      weight: 'black',
+      text: ['stacked', 'ends-aligned'],
+      unicycle: 'in-skyline',
+      skyline: ['split', 'centred', 'detached'],
+      tones: 1,
+    },
+    main: skyWord('centred', {
+      detached: true,
+      skyGap: 0.12,
+      uniGap: 0.06,
+      air: 0.05,
+    }),
+    mark: mark(),
+  });
 })();
