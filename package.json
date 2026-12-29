@@ -9,30 +9,30 @@
   "type": "module",
   "private": true,
   "devDependencies": {
-    "@11ty/eleventy": "^3.1.8",
+    "@11ty/eleventy": "^3.2.0",
     "@11ty/eleventy-img": "^7.1.1",
-    "@11ty/eleventy-plugin-directory-output": "^1.0.2",
+    "@11ty/eleventy-plugin-directory-output": "^1.1.0",
     "@11ty/eleventy-plugin-webc": "^0.11.2",
     "@eslint/js": "^10.0.1",
     "@minify-html/node": "^0.18.1",
     "@vitest/coverage-v8": "^5.0.5",
     "eleventy-plugin-icons": "^4.6.0",
-    "entities": "^6.0.1",
-    "eslint": "^10.14.0",
-    "eslint-config-prettier": "^10.1.8",
+    "entities": "^9.0.0",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-prettier": "^5.5.7",
-    "globals": "^17.14.0",
+    "globals": "^17.15.1",
     "husky": "^9.1.7",
     "lightningcss": "^1.33.0",
-    "lint-staged": "^17.6.0",
-    "markdown-it": "^14.3.3",
+    "lint-staged": "^17.7.1",
+    "markdown-it": "^15.2.2",
     "mdast-util-from-markdown": "^2.1.0",
-    "mdast-util-to-markdown": "^2.2.3",
+    "mdast-util-to-markdown": "^2.2.6",
     "mdast-util-to-string": "^4.0.0",
-    "prettier": "^3.10.1",
+    "prettier": "^3.10.3",
     "unist-util-visit": "^5.2.0",
     "vitest": "^5.0.5",
-    "wrangler": "^4.162.0"
+    "wrangler": "^4.177.0"
   },
   "scripts": {
     "build:dist": "COMMIT_SHA=$(git rev-parse HEAD) npx @11ty/eleventy",
@@ -56,8 +56,8 @@
     ]
   },
   "allowScripts": {
-    "esbuild@0.28.1": true,
     "sharp@0.34.5": true,
-    "workerd@1.20260910.1": true
+    "esbuild@0.28.2": true,
+    "workerd@1.20261217.1": true
   }
 }
